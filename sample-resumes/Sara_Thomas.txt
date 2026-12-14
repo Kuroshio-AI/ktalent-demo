@@ -1,0 +1,20 @@
+Sara Thomas
+Data analyst | Kochi | Open to relocation
+sara.thomas@example.com | 555-0312
+
+PROFESSIONAL SUMMARY
+Data analyst with 2 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+SQL, Excel, Python, Statistics, Power BI, Tableau, A/B Testing, Pandas
+
+EXPERIENCE
+Data analyst, a product company (2024-Present)
+- Built Power BI dashboards for 14 retail stores
+- Ran A/B testing on email campaigns, lifting click rate 9%
+
+PROJECTS
+- Automated weekly sales reports with SQL and Python
+
+EDUCATION
+M.Sc Statistics

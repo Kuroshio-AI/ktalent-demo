@@ -1,0 +1,20 @@
+Yousef Khalil
+AI/ML engineer | Chennai | Open to relocation
+yousef.khalil@example.com | 555-0315
+
+PROFESSIONAL SUMMARY
+AI/ML engineer with 2 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Python, Machine Learning, Scikit-learn, PyTorch, Computer Vision, Pandas, NumPy, SQL, Statistics
+
+EXPERIENCE
+AI/ML engineer, a product company (2024-Present)
+- Trained a defect-detection vision model with 96% precision
+- Deployed models to edge devices with Docker
+
+PROJECTS
+- Built feature pipelines in Pandas for churn prediction
+
+EDUCATION
+B.Tech Electronics

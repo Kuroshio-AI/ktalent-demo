@@ -1,0 +1,20 @@
+Meera Iyer
+AI/ML engineer | Bengaluru | Open to relocation
+meera.iyer@example.com | 555-0310
+
+PROFESSIONAL SUMMARY
+AI/ML engineer with 5 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Python, PyTorch, Machine Learning, Deep Learning, NLP, LLM, RAG, Transformers, MLOps, Docker, SQL, Pandas, NumPy
+
+EXPERIENCE
+AI/ML engineer, a product company (2021-Present)
+- Fine-tuned open LLMs for contract review, cutting manual reading time 40%
+- Built a RAG assistant over 60k support tickets with vector search
+
+PROJECTS
+- Set up MLOps monitoring for 12 production models
+
+EDUCATION
+M.Tech Data Science

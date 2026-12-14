@@ -1,0 +1,20 @@
+Ananya Das
+Frontend developer | Bengaluru | Open to relocation
+ananya.das@example.com | 555-0314
+
+PROFESSIONAL SUMMARY
+Frontend developer with 3 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+JavaScript, TypeScript, HTML, CSS, React, Next.js, Redux, Tailwind, Accessibility, Testing
+
+EXPERIENCE
+Frontend developer, a product company (2023-Present)
+- Rebuilt a booking site in Next.js with a 95+ Lighthouse score
+- Created a React component library used by 4 teams
+
+PROJECTS
+- Led an accessibility audit and fixed 120 issues
+
+EDUCATION
+B.Sc Computer Science

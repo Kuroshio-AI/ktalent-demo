@@ -1,0 +1,20 @@
+Pooja Nair
+QA engineer | Kochi | Open to relocation
+pooja.nair@example.com | 555-0316
+
+PROFESSIONAL SUMMARY
+QA engineer with 3 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Manual Testing, Test Cases, Selenium, Java, API Testing, Postman, SQL, Jira, Cypress
+
+EXPERIENCE
+QA engineer, a product company (2023-Present)
+- Automated 500 regression tests with Selenium and Cypress
+- Built Postman API test suites for payment services
+
+PROJECTS
+- Reduced escaped defects 30% with release checklists
+
+EDUCATION
+MCA

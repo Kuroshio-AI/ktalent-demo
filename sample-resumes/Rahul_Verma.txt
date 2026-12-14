@@ -1,0 +1,20 @@
+Rahul Verma
+Software engineer | Chennai | Open to relocation
+rahul.verma@example.com | 555-0311
+
+PROFESSIONAL SUMMARY
+Software engineer with 4 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Java, Spring Boot, Microservices, REST API, SQL, Git, Docker, Kubernetes, AWS, Data Structures
+
+EXPERIENCE
+Software engineer, a product company (2022-Present)
+- Split a billing monolith into 6 Spring Boot microservices
+- Cut p95 API latency from 900ms to 220ms with caching
+
+PROJECTS
+- Mentored 3 junior engineers through code reviews
+
+EDUCATION
+B.Tech Computer Science

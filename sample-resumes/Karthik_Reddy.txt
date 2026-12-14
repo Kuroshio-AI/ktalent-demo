@@ -1,0 +1,20 @@
+Karthik Reddy
+DevOps engineer | Remote | Open to relocation
+karthik.reddy@example.com | 555-0313
+
+PROFESSIONAL SUMMARY
+DevOps engineer with 6 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Linux, Docker, Kubernetes, CI/CD, Git, Terraform, AWS, Helm, Prometheus, Jenkins, Bash
+
+EXPERIENCE
+DevOps engineer, a product company (2020-Present)
+- Migrated 50 services to Kubernetes on AWS with Helm
+- Wrote Terraform for multi-account AWS setup
+
+PROJECTS
+- Brought CI/CD build time from 30 to 9 minutes
+
+EDUCATION
+B.E. Information Technology

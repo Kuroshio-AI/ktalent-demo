@@ -1,0 +1,20 @@
+Arjun Menon
+Software engineer | Remote | Open to relocation
+arjun.menon@example.com | 555-0317
+
+PROFESSIONAL SUMMARY
+Software engineer with 1 years of experience. Comfortable owning features end to end, from requirements to production.
+
+SKILLS
+Python, JavaScript, SQL, Git, REST API, Node.js, React, Data Structures
+
+EXPERIENCE
+Software engineer, a product company (2025-Present)
+- Built REST APIs in Node.js for a campus placement portal
+- Shipped a React dashboard used by 300 students
+
+PROJECTS
+- Solved 400+ data structures problems on coding platforms
+
+EDUCATION
+B.Tech Computer Science
