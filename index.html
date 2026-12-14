@@ -4,465 +4,562 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KTalent placement assistant</title>
-<meta name="claude:search" content="KTalent, a Kuroshio AI demo of a placement agency's recruitment assistant. Candidates register and update their resume, the agency bulk-uploads resumes and manages a talent pool where placed candidates are marked and anyone inactive for three months is removed, and recruiters describe a role and get an ATS-style ranked shortlist. Opens on a sign-in screen for candidate, recruiter and agency accounts. Looks like a polished applicant tracking system with a deep ocean-blue header, score rings and tables.">
+<meta name="claude:search" content="KTalent, a Kuroshio AI demo of a placement agency's recruitment assistant. Candidates register, claim and update their profile and follow their applications; the agency bulk-uploads resumes, merges duplicates and keeps a fresh talent pool where placed candidates are marked and anyone inactive for three months is removed; recruiters describe a role, get an ATS-ranked shortlist and move people through a pipeline. Every change sends updates to the people involved.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dfdedb,#0b1220);--card:light-dark(#fff,#121c30);--ink:light-dark(#26251e,#e9edf5);--mute:light-dark(#6b6a62,#94a0b8);--pale:light-dark(#efeeeb,#18243c);--line:light-dark(#d2d0cb,#24324e);--co:#094cb2;--co2:light-dark(#094cb2,#6fa3ff);--deep:#06244f;--ok:light-dark(#0a7a45,#4fd394);--warn:light-dark(#b45309,#f5a65b);--bad:light-dark(#c0262d,#ff7b80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Geist,ui-sans-serif,sans-serif;line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
-.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#0a5ad0 0%,#094cb2 40%,#06244f 100%);padding-block:18px 0}
-header svg.cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-header .wrap{position:relative}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:22px;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 1px 0 #0003}
-.logo small{font-weight:500;text-transform:none;letter-spacing:0;font-size:14px;opacity:.8;margin-left:10px;padding-left:10px;border-left:1px solid #fff5}
-.loc{font-size:14px;opacity:.85}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;padding-block:clamp(28px,5vw,56px) 24px}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-header h1{font-size:clamp(34px,5vw,56px)}
-header p{margin:14px 0 0;color:#dce7fb;max-width:56ch;font-size:17px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stats div{background:#ffffff14;border:1px solid #ffffff2b;border-radius:14px;padding:14px 16px;backdrop-filter:blur(6px)}
-.stats b{display:block;font:800 34px/1 Geist,sans-serif;letter-spacing:-.02em}
-.stats span{font-size:14px;color:#dce7fb}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav button{background:transparent;color:#dce7fb;border:0;border-radius:10px 10px 0 0;padding:12px 18px;font:600 16px Geist,sans-serif;cursor:pointer;flex:none;min-height:48px}
-nav button:hover{color:#fff;background:#ffffff12}
-nav button[aria-selected=true]{color:var(--ink);background:var(--bg)}
-main{padding-block:28px 48px}
-section[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 1px 2px #0000000d,0 8px 24px -12px #06244f33}
-.panel h2{font-size:22px;margin-bottom:12px}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;font:16px Geist,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pale);color:var(--ink);min-height:44px}
-input:focus,select:focus,textarea:focus{background:var(--card);border-color:var(--co2)}
-textarea{min-height:110px;resize:vertical}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-button.b{background:var(--co);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:600 15px Geist,sans-serif;cursor:pointer;min-height:44px}
-button.b:hover{background:#0a5ad0}
-button.g{background:var(--card);color:var(--co2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:600 14px Geist,sans-serif;cursor:pointer;min-height:40px}
-button.g:hover{border-color:var(--co2)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid #6fa3ff;outline-offset:2px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.note{font-size:13px;color:var(--mute)}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.presets button{min-height:36px;padding:6px 12px;border-radius:99px}
-.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.tbar input{flex:1 1 220px;background:var(--card)}.tbar select{flex:0 1 180px;background:var(--card)}
-.scroll{overflow-x:auto}
-.tw{background:var(--card);border-radius:14px;padding:6px 14px;box-shadow:0 8px 24px -12px #06244f33}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}
-td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-tr.clk{cursor:pointer}tr.clk:hover td{background:var(--pale)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
-.s-active{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.s-placed{background:color-mix(in srgb,var(--co2) 15%,transparent);color:var(--co2)}
-.s-removed{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
-.s-risk{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
-.tag{display:inline-block;font-size:13px;padding:1px 8px;margin:3px 4px 0 0;border-radius:99px;background:var(--pale);color:var(--mute)}
-.tag.m{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.tag.x{background:color-mix(in srgb,var(--bad) 11%,transparent);color:var(--bad);text-decoration:line-through}
-.rank{font:800 20px/1 Geist,sans-serif;color:var(--mute);padding-top:8px}
-.card.top .rank{color:var(--co2)}
-.res{display:grid;gap:10px}
-.card{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;padding:16px;border-radius:14px;background:var(--card);box-shadow:0 1px 2px #0000000d,0 8px 24px -16px #06244f40;border:1px solid transparent}
-.card.top{border-color:color-mix(in srgb,var(--co2) 35%,transparent)}
-.card h3{font-size:18px;letter-spacing:-.01em}
-.card .meta{font-size:14px;color:var(--mute)}
-.brk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.brk div{font-size:12.5px;color:var(--mute);line-height:1.3}
-.brk i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
-.brk i s{display:block;height:100%;background:var(--co2)}
-.score{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.ring{--p:0;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--pale) 0)}
-.ring b{width:58px;height:58px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:800 22px/1 Geist,sans-serif}
-@media(max-width:600px){.card{grid-template-columns:28px minmax(0,1fr)}.score{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.brk{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.sum div{background:var(--card);border-radius:12px;padding:12px 14px}
-.sum b{display:block;font:800 30px/1 Geist,sans-serif;color:var(--co2)}
+:root{
+ --paper:#ECEBE8;--surface:#fff;--sunk:#F6F5F3;--ink:#1A2233;--mute:#5B6271;--line:#DAD8D3;--line2:#E8E6E2;
+ --blue:#094CB2;--blue-h:#073C8E;--deep:#06244F;--current:#8FB8FF;--tint:#EAF1FD;
+ --ok:#0F6E55;--okbg:#E2F2EB;--warn:#8A5300;--warnbg:#FBEFD9;--bad:#B42318;--badbg:#FCEAE8;
+ --s1:#06244F;--s2:#094CB2;--s3:#4A86E8;--s4:#8FB8FF;--s5:#C9DBF7;
+ --r:10px;
+ font-family:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-size:15px;line-height:1.5;color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.num,b.n{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#site,#login,#app{display:none}
+body[data-pub=home]:not([data-auth]) #site{display:block}
+body[data-pub=login]:not([data-auth]) #login{display:grid}
+body[data-auth] #app{display:grid}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:8px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2;white-space:nowrap;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}.primary:hover:not(:disabled){background:var(--blue-h)}
+.quiet{background:var(--surface);border-color:var(--line);color:var(--ink)}.quiet:hover:not(:disabled){border-color:#b9b6af;background:var(--sunk)}
+.danger{background:var(--surface);border-color:#f0c4be;color:var(--bad)}.danger:hover{background:var(--badbg)}
+.ok{background:var(--ok);color:#fff}
+.sm{padding:6px 11px;font-size:13px}
+.link{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.on-deep .quiet{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.on-deep .quiet:hover{background:rgba(255,255,255,.1)}
+.on-deep .primary{background:#fff;color:var(--deep)}.on-deep .primary:hover{background:var(--tint)}
+
+/* form */
+label.f{display:block;font-size:13px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+label.f small{font-weight:400;color:var(--mute)}
+.in,select.in,textarea.in{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px}
+textarea.in{resize:vertical;min-height:90px;line-height:1.45}
+.in:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.in[readonly]{background:var(--sunk);color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{margin-bottom:14px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.hint{font-size:13px;color:var(--mute)}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+
+/* chips & status */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--sunk);border:1px solid var(--line2);margin:0 4px 4px 0;white-space:nowrap}
+.chip.hit{background:var(--tint);border-color:#cfdef8;color:var(--deep)}
+.chip.hit::before{content:"✓";font-weight:700;color:var(--blue)}
+.chip.miss{background:var(--badbg);border-color:#f3c9c3;color:var(--bad)}
+.chip.miss::before{content:"✕";font-weight:700}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-active{background:var(--okbg);color:var(--ok)}
+.st-risk{background:var(--warnbg);color:var(--warn)}
+.st-placed{background:var(--tint);color:var(--blue)}
+.st-removed{background:#ECECEC;color:#6b6b6b}
+.st-shortlisted{background:#EEF0F4;color:#3B4458}
+.st-interview{background:var(--warnbg);color:var(--warn)}
+.st-offered{background:var(--tint);color:var(--blue)}
+.st-new,.st-declined,.st-withdrawn{background:#ECECEC;color:#6b6b6b}
+
+/* signature: score depth bar */
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(135deg,#E6E4E0 0 3px,#F1F0ED 3px 6px);width:100%}
+.sbar i{display:block;height:100%}
+.sbar i+i{box-shadow:inset 1px 0 0 rgba(255,255,255,.6)}
+.s-skill{background:var(--s1)}.s-exp{background:var(--s2)}.s-kw{background:var(--s3)}.s-nice{background:var(--s4)}.s-loc{background:var(--s5)}
+.score{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
+.score b{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right}
+.score.lo b{color:var(--warn)}.score.vlo b{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* ===== public site ===== */
+.snav{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
+.snav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.logo{display:flex;align-items:baseline;gap:10px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
+.logo b{font-weight:700;letter-spacing:.06em;font-size:16px}
+.logo span{font-size:13px;opacity:.75;padding-left:10px;border-left:1px solid rgba(255,255,255,.35)}
+.snav .links{display:flex;gap:22px;margin-left:auto}
+.snav .links button{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;font-size:14px;padding:6px 0}
+.snav .links button:hover{opacity:1}
+.hero{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.hero svg.cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:88px}
+.hero h1{font-size:clamp(40px,5.2vw,68px);line-height:1;letter-spacing:-.035em;font-weight:700;max-width:12ch}
+.hero p.lede{margin-top:22px;font-size:18px;line-height:1.55;color:#C9D7EE;max-width:46ch}
+.hero .acts{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.mock{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.mock-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:12px;margin-bottom:6px}
+.mock-h b{font-size:15px}.mock-h span{font-size:13px;color:var(--mute)}
+.mrow{display:grid;grid-template-columns:20px 1fr 150px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
+.mrow:last-of-type{border-bottom:0}
+.mrow .rk{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.mrow small{display:block;color:var(--mute);font-size:12.5px}
+.mock .legend{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.sec{padding:96px 0}
+.sec h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.025em;line-height:1.1;font-weight:700;max-width:22ch}
+.sec .sub{margin-top:14px;color:var(--mute);font-size:17px;max-width:60ch}
+.desks{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border-top:2px solid var(--ink)}
+.desk{padding:26px 28px 8px 0}
+.desk+.desk{padding-left:28px;border-left:1px solid var(--line)}
+.desk h3{font-size:20px;letter-spacing:-.01em}
+.desk ul{margin:14px 0 20px;padding:0;list-style:none;color:var(--mute)}
+.desk li{padding:7px 0;border-bottom:1px solid var(--line2);font-size:14.5px}
+.anat{margin-top:44px;background:var(--surface);border-radius:14px;padding:32px}
+.anat .big{height:22px;border-radius:6px}
+.anat-k{display:grid;grid-template-columns:45fr 20fr 20fr 10fr 5fr;margin-top:14px}
+.anat-k div{padding-right:10px;font-size:13.5px;border-left:1px solid var(--line);padding-left:10px}
+.anat-k div:first-child{border-left:0;padding-left:0}
+.anat-k b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.anat-k span{color:var(--mute);display:block}
+.timeline{display:grid;grid-template-columns:62fr 28fr 10fr;margin-top:44px}
+.timeline div{padding:16px 16px 0 0;border-top:6px solid}
+.timeline div:nth-child(1){border-color:var(--ok)}.timeline div:nth-child(2){border-color:#D99A2B}.timeline div:nth-child(3){border-color:#9a9a9a}
+.timeline b{display:block;font-size:15px}.timeline span{color:var(--mute);font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.demo-feed{background:var(--surface);border-radius:14px;padding:8px 22px}
+.band{background:var(--blue);color:#fff;padding:72px 0}
+.band .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.band h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;max-width:20ch}
+.sfoot{padding:28px 0;color:var(--mute);font-size:13px}
+.sfoot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ===== login ===== */
+#login{min-height:100vh;grid-template-columns:1fr 1fr}
+.l-side{background:var(--deep);color:#fff;padding:36px 48px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.l-side svg.cur{position:absolute;inset:0;width:100%;height:100%}
+.l-side .copy{position:relative;margin:auto 0}
+.l-side h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.03em;line-height:1.05;max-width:14ch}
+.l-side p{margin-top:16px;color:#C9D7EE;max-width:42ch;font-size:16px}
+.l-main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.l-card{width:100%;max-width:420px}
+.l-card h2{font-size:28px;letter-spacing:-.02em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#DEDCD7;border-radius:10px;padding:4px;margin:22px 0 20px}
+.seg button{border:0;background:none;border-radius:7px;padding:8px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.demo{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+.demo h3{font-size:14px;margin-bottom:4px}
+.demo-acc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left}
+.demo-acc:hover{border-color:var(--blue)}
+.demo-acc small{display:block;color:var(--mute);font-size:12.5px}
+.demo-acc span.go{color:var(--blue);font-weight:600;font-size:13px}
+
+/* ===== app shell ===== */
+#app{grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--deep);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px}
+.side .logo{padding:0 10px 22px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:flex;align-items:center;justify-content:space-between;background:none;border:0;color:#C9D7EE;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;font-weight:500;position:relative}
+.side nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.side nav button[aria-current=page]{background:rgba(143,184,255,.16);color:#fff}
+.side nav button[aria-current=page]::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--current)}
+.side nav .cnt{font-size:12px;background:rgba(255,255,255,.14);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.side nav .cnt.hot{background:var(--current);color:var(--deep);font-weight:700}
+.side .me{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding:16px 10px 0;font-size:13px}
+.side .me b{display:block;font-size:14px}
+.side .me span{color:#A9BCDD}
+.side .me .link{color:#fff;margin-top:10px;display:inline-block;font-weight:500}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:16px;padding:18px 32px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:10}
+.top h1{font-size:22px;letter-spacing:-.02em;font-weight:700}
+.top p{font-size:13.5px;color:var(--mute)}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.bell{position:relative;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.bell svg{width:19px;height:19px}
+.bell .dot{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--paper)}
+.content{padding:28px 32px 64px;max-width:1320px}
+.panel{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r)}
+.panel-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2)}
+.panel-h h2{font-size:16px}
+.panel-b{padding:20px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .in{width:auto}
+.toolbar .grow{flex:1;min-width:200px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* shortlist */
+.sl{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+#results{container-type:inline-size;min-width:0}
+.brief{position:sticky;top:96px}
+.brief .panel-b{max-height:calc(100vh - 210px);overflow:auto}
+.headline{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.15;font-weight:700}
+.facts{margin-top:8px;color:var(--mute);font-size:14.5px}
+.facts b{color:var(--ink)}
+.gap{margin-top:14px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:14px}
+.res-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 10px}
+.res-tools .legend{margin-left:auto}
+ol.rows{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.row{display:grid;grid-template-columns:34px minmax(170px,1.15fr) minmax(200px,1.5fr) 190px 128px;gap:16px;align-items:center;padding:13px 18px;border-top:1px solid var(--line2);cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:var(--sunk)}
+.row .rk{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600;font-size:14px}
+.row .who b{display:block;font-size:15px}
+.row .who small{color:var(--mute);font-size:13px}
+.row .act{text-align:right}
+.cut{padding:9px 18px;background:var(--tint);color:var(--deep);font-size:13px;font-weight:600;border-top:1px solid #cfdef8}
+.fresh{font-size:12px;color:var(--warn);font-weight:600}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;align-items:start;overflow-x:auto}
+.col{background:#E3E1DD;border-radius:var(--r);padding:12px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;padding:2px 4px 10px}
+.col h3 span{color:var(--mute);font-variant-numeric:tabular-nums}
+.tile{background:var(--surface);border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid var(--line2)}
+.tile b{display:block;font-size:14.5px;cursor:pointer}
+.tile small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 10px}
+.tile .acts{display:flex;gap:6px;flex-wrap:wrap}
+.closed{margin-top:18px}
+
+/* feed */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:12px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line2);align-items:start}
+.feed li:last-child{border-bottom:0}
+.feed .u{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.feed li.new .u{background:var(--blue)}
+.feed li.new p{font-weight:600}
+.feed time{color:var(--mute);font-size:13px;white-space:nowrap}
+.feed .k{font-size:12.5px;color:var(--mute);margin-top:2px}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sunk);position:sticky;top:0}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tr.clk{cursor:pointer}.tbl tr.clk:hover td{background:var(--sunk)}
+.tbl td small{display:block;color:var(--mute);font-size:12.5px}
+.scroll{overflow:auto}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
+.sum button{background:none;border:0;border-left:1px solid var(--line2);padding:14px 18px;text-align:left;cursor:pointer}
+.sum button:first-child{border-left:0}
+.sum button:hover{background:var(--sunk)}
+.sum button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -3px 0 var(--blue)}
+.sum b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sum span{font-size:13px;color:var(--mute)}
-.gap{background:color-mix(in srgb,var(--warn) 12%,var(--card));color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
-.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:min(680px,94vw);width:100%;padding:0;box-shadow:0 24px 60px -20px #000a}
-dialog::backdrop{background:#06244f99}
-dialog .in{padding:22px}
-dialog pre{white-space:pre-wrap;font:14px/1.5 Geist,sans-serif;background:var(--pale);padding:14px;border-radius:10px;max-height:40vh;overflow:auto}
-.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;font-size:15px;margin:14px 0}
-.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;box-shadow:0 10px 30px -10px #000a}
-.toast.on{opacity:1}
-.how{margin-top:28px;background:var(--deep);color:#fff;border-radius:16px;padding:22px}
-.how h2{font-size:22px}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:14px}
-.rules div{font-size:14px;color:inherit;opacity:.92}
-.rules b{display:block;font-size:16px;margin-bottom:2px}
-.rules em{display:block;font-style:normal;font:800 28px/1 Geist,sans-serif;color:#8fb8ff;margin-bottom:6px}
-.panel .rules div{border-left:3px solid var(--co2);padding-left:10px}
-#login{min-height:100vh;position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#0a5ad0 0%,#094cb2 38%,#06244f 100%);display:flex;flex-direction:column}
-#login svg.cur,.shero svg.cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#login .wrap{position:relative;width:100%}
-.lgrid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,440px);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(28px,6vw,72px)}
-@media(max-width:860px){.lgrid{grid-template-columns:minmax(0,1fr)}}
-.lgrid h1{font-size:clamp(36px,5.4vw,60px)}
-.lgrid>div>p{color:#dce7fb;font-size:18px;max-width:52ch;margin:16px 0 0}
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px;max-width:560px}
-.flow div{background:#ffffff14;border:1px solid #ffffff2b;border-radius:14px;padding:14px;font-size:14px;color:#dce7fb}
-.flow b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
-@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
-.lcard{background:var(--card);color:var(--ink);border-radius:18px;padding:26px;box-shadow:0 30px 70px -30px #000c}
-.lcard h2{font-size:26px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--pale);border-radius:10px;padding:4px;margin:16px 0 4px;gap:4px}
-.seg button{border:0;background:transparent;color:var(--mute);font:600 15px Geist,sans-serif;border-radius:8px;min-height:42px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--co2);box-shadow:0 1px 3px #0002}
-.lcard .b{width:100%;margin-top:16px;min-height:48px;font-size:16px}
-.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
-.demo{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.demo .acts{margin-top:6px}
-.demo button{font-size:13px;min-height:36px}
-.switch{margin-top:12px;font-size:14px;color:var(--mute)}
-.switch button{background:none;border:0;color:var(--co2);font:600 14px Geist,sans-serif;cursor:pointer;padding:6px 2px;text-decoration:underline}
-.who{display:flex;align-items:center;gap:10px;font-size:14px}
-.av{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--co);display:grid;place-items:center;font-weight:800;font-size:14px}
-.who button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 12px;font:600 14px Geist,sans-serif;cursor:pointer;min-height:36px}
-body:not([data-auth]) header,body:not([data-auth]) main,body:not([data-auth]) footer{display:none}
-body[data-auth] #login{display:none}
-body[data-auth=candidate] .stats,body[data-auth=candidate] .agencyOnly,body[data-auth=recruiter] .agencyOnly{display:none}
-.me{background:linear-gradient(150deg,#094cb2,#06244f);color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
-.me h3{font-size:20px}.me p{margin:6px 0 0;color:#dce7fb;font-size:15px}
-.meter{height:8px;background:#ffffff26;border-radius:4px;margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:#8fb8ff}
-.me .acts button{background:#fff;color:var(--co)}
-.drop{display:grid;place-items:center;gap:2px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:26px 16px;margin-top:14px;cursor:pointer;background:var(--pale);font-weight:400}
-.drop.on,.drop:hover{border-color:var(--co2)}
-#bOut table{margin-top:12px;font-size:14px}
-#bOut input[type=checkbox]{width:20px;min-height:20px}
-/* ---- public site ---- */
-body[data-auth] #site,body[data-pub=login] #site,body[data-pub=home] #login{display:none}
-.snav{display:block;position:sticky;top:0;z-index:5;background:#06244ff2;backdrop-filter:blur(8px);color:#fff}
-.snav .wrap{display:flex;align-items:center;gap:8px;min-height:64px;flex-wrap:wrap}
-.snav .links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;flex-wrap:nowrap}
-.snav .links button,.lnk{background:none;border:0;color:#dce7fb;font:500 15px Geist,sans-serif;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;flex:none}
-.snav .links button:hover,.lnk:hover{color:#fff;background:#ffffff14}
-.snav .si{background:#fff;color:var(--co);border:0;border-radius:8px;padding:9px 16px;font:600 15px Geist,sans-serif;cursor:pointer;min-height:42px}
-@media(max-width:760px){.snav .links{display:none}.snav .si{margin-left:auto}}
-.shero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(165deg,#0a5ad0 0%,#094cb2 35%,#06244f 100%)}
-.shero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(48px,8vw,104px)}
-@media(max-width:900px){.shero .wrap{grid-template-columns:minmax(0,1fr)}}
-.shero h1{font-size:clamp(40px,6.4vw,76px);letter-spacing:-.035em;line-height:.98;font-weight:800}
-.shero p{color:#dce7fb;font-size:19px;max-width:48ch;margin:20px 0 0}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.cta .w{background:#fff;color:var(--co);border:0;border-radius:10px;padding:14px 22px;font:600 16px Geist,sans-serif;cursor:pointer;min-height:50px}
-.cta .o{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:14px 22px;font:600 16px Geist,sans-serif;cursor:pointer;min-height:50px}
-.cta .o:hover{background:#ffffff14}
-.mock{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 40px 80px -30px #000d;transform:rotate(-1.2deg)}
-.mock .mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:2px 4px 12px;border-bottom:1px solid var(--line)}
-.mock .mh b{font-size:17px}.mock .mh span{font-size:13px;color:var(--mute)}
-.mrow{display:grid;grid-template-columns:22px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
-.mrow:last-child{border-bottom:0}
-.mrow .n{font-weight:800;color:var(--co2)}
-.mrow small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow .ring{width:48px;height:48px}.mrow .ring b{width:38px;height:38px;font-size:16px}
-@media(prefers-reduced-motion:no-preference){.mrow{animation:rise .5s both}.mrow:nth-child(3){animation-delay:.08s}.mrow:nth-child(4){animation-delay:.16s}.mrow:nth-child(5){animation-delay:.24s}.mrow:nth-child(6){animation-delay:.32s}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
-.sec{padding-block:clamp(56px,8vw,104px)}
-.sec h2{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.03em;max-width:20ch}
-.sec .lead{font-size:18px;color:var(--mute);max-width:60ch;margin:14px 0 0}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:44px;border-top:2px solid var(--ink)}
-.three>div{padding:22px 22px 6px 0}
-.three>div+div{padding-left:22px;border-left:1px solid var(--line)}
-@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.three>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
-.three h3{font-size:24px;margin-bottom:8px}
-.three ul{padding-left:18px;margin:12px 0 18px;color:var(--mute)}.three li{margin:6px 0}
-.three .lnk{color:var(--co2);padding:8px 0;font-weight:600}
-.deep{background:var(--deep);color:#fff}
-.deep .lead{color:#b9c8e6}
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:44px;counter-reset:st}
-@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
-.steps div{position:relative;padding:44px 18px 0 0;font-size:15px;color:#b9c8e6}
-.steps div::before{counter-increment:st;content:counter(st);position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:#8fb8ff;color:var(--deep);display:grid;place-items:center;font-weight:800}
-.steps div::after{content:"";position:absolute;top:16px;left:40px;right:8px;height:1px;background:#ffffff33}
-.steps div:last-child::after{display:none}
-@media(max-width:900px){.steps div{padding:0 0 18px 48px}.steps div::after{left:16px;top:40px;bottom:4px;right:auto;width:1px;height:auto}}
-.steps b{display:block;color:#fff;font-size:17px;margin-bottom:4px}
-.wts{display:grid;gap:14px;margin-top:40px;max-width:820px}
-.wt{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:14px;align-items:center}
-.wt span{font-weight:600}.wt small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.wt i{display:block;height:14px;border-radius:7px;background:var(--co2)}
-.wt b{font-size:22px;font-weight:800;text-align:right}
-@media(max-width:560px){.wt{grid-template-columns:minmax(0,1fr) 44px}.wt div{grid-column:1/-1;order:3}}
-.life{margin-top:44px;max-width:900px}
-.lbar{display:grid;grid-template-columns:60fr 30fr 18fr;height:18px;border-radius:9px;overflow:hidden}
-.lbar i:nth-child(1){background:var(--ok)}.lbar i:nth-child(2){background:var(--warn)}.lbar i:nth-child(3){background:var(--bad)}
-.ltx{display:grid;grid-template-columns:60fr 30fr 18fr;margin-top:12px;font-size:14px;color:var(--mute);gap:10px}
-.ltx b{display:block;color:var(--ink);font-size:16px}
-@media(max-width:560px){.lbar,.ltx{grid-template-columns:1fr 1fr 1fr}}
-.placed{margin-top:22px;display:flex;gap:12px;align-items:center;font-size:15px;color:var(--mute)}
-.placed .pill{font-size:14px}
-.endcta{background:var(--co);color:#fff}
-.endcta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.endcta h2{color:#fff}
-.endcta .lead{color:#dce7fb}
-.sfoot{background:var(--deep);color:#b9c8e6;font-size:14px;padding-block:36px}
-.sfoot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-.sfoot .logo{color:#fff;font-size:18px}
-.home{background:none;border:0;color:#fff;cursor:pointer;padding:0;text-align:left}
-footer{background:var(--deep);color:#c9d6ee;padding-block:22px;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.src{font-size:12.5px;color:var(--mute)}
+
+/* bulk */
+.drop{border:2px dashed #B9B6AF;border-radius:12px;padding:34px;text-align:center;background:var(--sunk)}
+.drop.on{border-color:var(--blue);background:var(--tint)}
+.drop b{display:block;font-size:16px;margin-bottom:4px}
+.bulk{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.act-sel{padding:5px 8px;font-size:13px;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
+.match{font-size:12.5px;color:var(--warn)}
+
+/* duplicates */
+.pair{display:grid;grid-template-columns:1fr 1fr auto;gap:0;border:1px solid var(--line2);border-radius:var(--r);background:var(--surface);margin-bottom:12px;overflow:hidden}
+.pair>div{padding:16px 18px}
+.pair>div+div{border-left:1px solid var(--line2)}
+.pair .why{grid-column:1/-1;background:var(--warnbg);color:var(--warn);font-size:13.5px;padding:8px 18px;border-left:0!important}
+.pair dl{display:grid;grid-template-columns:90px 1fr;gap:3px 10px;margin:10px 0 0;font-size:13.5px}
+.pair dt{color:var(--mute)}.pair dd{margin:0}
+.pair .same{background:#FFF6E0}
+.pair .go{display:flex;flex-direction:column;gap:8px;justify-content:center}
+
+/* candidate */
+.cgrid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.state{border-radius:var(--r);padding:20px;color:#fff;background:var(--deep)}
+.state h3{font-size:18px}
+.state p{color:#C9D7EE;font-size:14px;margin-top:6px}
+.state .meter{height:8px;background:rgba(255,255,255,.18);border-radius:4px;margin:14px 0;overflow:hidden}
+.state .meter i{display:block;height:100%;background:var(--current);border-radius:4px}
+.state.warn{background:#5A3A05}.state.warn .meter i{background:#F2B84B}
+.state.gone{background:#3d3f45}
+.state.done{background:var(--ok)}
+.app-card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.app-card h3{font-size:17px}
+.app-card .k{color:var(--mute);font-size:13.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 4px;list-style:none;padding:0;counter-reset:s}
+.steps li{position:relative;padding-top:20px;font-size:13px;color:var(--mute)}
+.steps li::before{content:"";position:absolute;top:5px;left:0;right:0;height:3px;background:var(--line)}
+.steps li::after{content:"";position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--line)}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{background:var(--blue)}
+.steps li.done::after{background:var(--blue);border-color:var(--blue)}
+.steps li.now{color:var(--ink);font-weight:600}
+.steps li.now::after{border-color:var(--blue);background:var(--surface)}
+.offer{margin-top:16px;padding:14px 16px;border-radius:8px;background:var(--tint);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.offer p{flex:1;min-width:200px;font-size:14px;color:var(--deep)}
+
+/* drawer */
+dialog.drawer{margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(620px,100vw);max-width:100vw;border:0;padding:0;background:var(--surface);box-shadow:-20px 0 50px rgba(0,0,0,.2)}
+dialog.drawer::backdrop{background:rgba(6,36,79,.35)}
+dialog.drawer[open]{animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}}
+.dw-h{position:sticky;top:0;background:var(--surface);padding:20px 24px 16px;border-bottom:1px solid var(--line2);display:flex;gap:12px;align-items:flex-start;z-index:2}
+.dw-h h2{font-size:22px;letter-spacing:-.02em}
+.dw-h .x{margin-left:auto;background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--mute);padding:4px 8px}
+.dw-b{padding:20px 24px 40px}
+.dw-b h3{font-size:14px;margin:24px 0 10px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.brk{display:grid;gap:8px}
+.brk div{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:13.5px}
+.brk em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.brk .t{height:6px;background:var(--line2);border-radius:3px;overflow:hidden}.brk .t i{display:block;height:100%}
+pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;background:var(--sunk);border-radius:8px;padding:16px;margin:0;max-height:420px;overflow:auto}
+.dw-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){
+ .sl{grid-template-columns:1fr}.brief{position:static}.brief .panel-b{max-height:none}
+ .cgrid{grid-template-columns:1fr}
+ .board{grid-template-columns:repeat(4,240px)}
+}
+@media (max-width:860px){
+ #app{grid-template-columns:1fr}
+ .side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 14px;z-index:30;gap:6px}
+ .side .logo{padding:0 10px 0 4px}
+ .side nav{flex-direction:row;overflow-x:auto;width:100%;order:3}
+ .side nav button{white-space:nowrap}
+ .side nav button[aria-current=page]::before{display:none}
+ .side .me{display:none}
+ .top{position:static;padding:14px 16px;flex-wrap:wrap}
+ .content{padding:18px 16px 48px}
+ .hero .wrap,.split,.bulk,#login{grid-template-columns:1fr}
+ .l-side{padding:24px;min-height:220px}
+ .desks{grid-template-columns:1fr}.desk+.desk{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+ .snav .links{display:none}
+ .sum{grid-template-columns:repeat(2,1fr)}.sum button:nth-child(odd){border-left:0}.sum button{border-top:1px solid var(--line2)}
+ .pair{grid-template-columns:1fr}.pair>div+div{border-left:0;border-top:1px solid var(--line2)}
+ .grid2{grid-template-columns:1fr}
+ .anat-k{grid-template-columns:1fr 1fr}.anat-k div{border-left:0;padding-left:0;margin-bottom:10px}
+ .tbl .hide-m{display:none}
+}
+@container (max-width:880px){.row{grid-template-columns:30px minmax(0,1fr) 170px;grid-template-areas:"rk who sc" "rk chips act";row-gap:8px}.row .rk{grid-area:rk;align-self:start}.row .who{grid-area:who}.row .chips{grid-area:chips}.row .score{grid-area:sc}.row .act{grid-area:act;align-self:start}}
+@container (max-width:520px){.row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"rk who" "rk chips" "rk sc" "rk act"}.row .act{text-align:left}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body data-pub="home">
+
+<!-- ================= PUBLIC SITE ================= -->
 <div id="site">
-<nav class="snav band" aria-label="Main"><div class="wrap">
- <button class="home logo" type="button" data-go="top">Kuroshio AI<small>KTalent</small></button>
- <div class="links"><button type="button" data-go="who">Who it's for</button><button type="button" data-go="how">How ranking works</button><button type="button" data-go="fresh">Fresh pool</button></div>
- <button class="si" type="button" data-login="recruiter">Sign in</button>
-</div></nav>
-<section class="shero band" id="s-top">
- <svg class="cur" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="#fff" stroke-linecap="round">
-   <path d="M-20 330 C 200 250, 380 400, 620 300 S 1000 180, 1240 250" stroke-opacity=".16" stroke-width="2"/>
-   <path d="M-20 360 C 220 280, 400 430, 640 330 S 1020 210, 1240 280" stroke-opacity=".12" stroke-width="2"/>
-   <path d="M-20 300 C 180 220, 360 370, 600 270 S 980 150, 1240 220" stroke-opacity=".1" stroke-width="2"/>
-   <path d="M-20 390 C 240 310, 420 460, 660 360 S 1040 240, 1240 310" stroke-opacity=".08" stroke-width="2"/>
-   <path d="M-20 120 C 260 60, 480 180, 760 100 S 1080 20, 1240 70" stroke-opacity=".07" stroke-width="40"/>
-  </g>
- </svg>
- <div class="wrap">
-  <div>
-   <h1>Fifty engineers needed. Ranked shortlist in one click.</h1>
-   <p>KTalent is a placement assistant for agencies. Candidates keep their resumes current, the agency runs one clean talent pool, and recruiters describe a role to get an ATS-ranked shortlist.</p>
-   <div class="cta"><button class="w" type="button" data-login="recruiter">Try the recruiter portal</button><button class="o" type="button" data-login="candidate" data-mode="up">Join as a candidate</button></div>
+ <header class="snav"><div class="wrap">
+  <button class="logo" type="button" data-go="top"><b>KUROSHIO AI</b><span>KTalent</span></button>
+  <div class="links"><button type="button" data-go="desks">Who it's for</button><button type="button" data-go="score">How ranking works</button><button type="button" data-go="updates">Updates</button></div>
+  <button class="btn quiet sm" type="button" data-login="recruiter" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">Sign in</button>
+ </div></header>
+
+ <section class="hero on-deep" id="s-top">
+  <svg class="cur" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#8FB8FF" stroke-width="1.2"><path opacity=".22" d="M0 420C200 360 340 470 560 410S920 300 1200 360"/><path opacity=".16" d="M0 460C220 400 360 510 580 450S940 340 1200 400"/><path opacity=".12" d="M0 500C240 440 380 550 600 490S960 380 1200 440"/><path opacity=".09" d="M0 540C260 480 400 590 620 530S980 420 1200 480"/></g></svg>
+  <div class="wrap">
+   <div>
+    <h1>Fifty engineers needed. A ranked shortlist in one click.</h1>
+    <p class="lede">KTalent is the placement desk for agencies. Candidates keep their profiles current, the agency keeps the pool clean, and recruiters get an ATS-ranked shortlist with a pipeline that tells everyone what changed.</p>
+    <div class="acts"><button class="btn primary" type="button" data-login="recruiter">Try the recruiter portal</button><button class="btn quiet" type="button" data-login="candidate" data-mode="up">Join as a candidate</button></div>
+   </div>
+   <div class="mock" aria-label="Example ranked shortlist">
+    <div class="mock-h"><b id="mTitle">AI/ML engineer, 50 openings</b><span>ATS score</span></div>
+    <div id="mRows"></div>
+    <div class="legend" id="mLeg"></div>
+   </div>
   </div>
-  <div class="mock" aria-label="Example ranked shortlist"><div class="mh"><b id="mTitle">AI/ML engineer · 50 openings</b><span>ATS score</span></div><div id="mRows"></div></div>
- </div>
-</section>
-<section class="sec band" id="s-who"><div class="wrap">
- <h2>One talent pool, three ways in.</h2>
- <p class="lead">Each person signs in to the view they need. Nobody chases spreadsheets or emails resumes around.</p>
- <div class="three">
-  <div><h3>Candidates</h3><p>Create an account, upload a resume and keep it current.</p><ul><li>See whether recruiters can find you</li><li>Know how many days until your profile goes idle</li><li>Status changes to placed when you take an offer</li></ul><button class="lnk" type="button" data-login="candidate" data-mode="up">Create a candidate account</button></div>
-  <div><h3>Placement agency</h3><p>Run the whole pool from one screen.</p><ul><li>Bulk upload hundreds of resumes at once</li><li>Mark placements and restore profiles</li><li>Remove anyone idle for 3 months automatically</li></ul><button class="lnk" type="button" data-login="agency">Open the agency console</button></div>
-  <div><h3>Recruiters</h3><p>Describe the role and how many people you need.</p><ul><li>Every active candidate is scored and ranked</li><li>See matched and missing skills at a glance</li><li>Copy the shortlist or send an offer</li></ul><button class="lnk" type="button" data-login="recruiter">Rank candidates for a role</button></div>
- </div>
-</div></section>
-<section class="sec band deep" id="s-how"><div class="wrap">
- <h2>From job description to placed, in five steps.</h2>
- <p class="lead">The same flow for one hire or fifty.</p>
- <div class="steps">
-  <div><b>Describe the role</b>Title, must-have skills, experience, city and the full description.</div>
-  <div><b>Score every resume</b>Each active profile gets an ATS score out of 100.</div>
-  <div><b>Read the shortlist</b>Top matches first, with matched and missing skills marked.</div>
-  <div><b>Send offers</b>Pick candidates from the shortlist and send each an offer.</div>
-  <div><b>Mark placed</b>Placed candidates leave the pool, so nobody is offered twice.</div>
- </div>
-</div></section>
-<section class="sec band" id="s-score"><div class="wrap">
- <h2>What goes into the ATS score.</h2>
- <p class="lead">Five weighted checks, the same for every candidate, so recruiters can see why someone ranks where they do.</p>
- <div class="wts" id="wts"></div>
-</div></section>
-<section class="sec band" id="s-fresh" style="padding-top:0"><div class="wrap">
- <h2>A pool that never goes stale.</h2>
- <p class="lead">Recruiters only see people who are still looking. Each profile runs on a 90-day activity clock, and any update or check-in resets it.</p>
- <div class="life"><div class="lbar"><i></i><i></i><i></i></div>
-  <div class="ltx"><div><b>Active · 0 to 60 days</b>Visible and ranked for every matching role.</div><div><b>Reminder · 60 to 90 days</b>Candidate is asked to check in.</div><div><b>Removed · after 90</b>Leaves the pool until restored.</div></div>
-  <div class="placed"><span class="pill s-placed">Placed</span>Accepting an offer takes a candidate out of the pool at any point.</div>
- </div>
-</div></section>
-<section class="sec band endcta"><div class="wrap">
- <div><h2>See it with a live pool of sample profiles.</h2><p class="lead">Sign in with a demo account. No setup, nothing to install.</p></div>
- <div class="cta" style="margin-top:0"><button class="w" type="button" data-login="agency">Agency demo</button><button class="o" type="button" data-login="recruiter">Recruiter demo</button><button class="o" type="button" data-login="candidate">Candidate demo</button></div>
-</div></section>
-<footer class="sfoot band"><div class="wrap"><span class="logo">Kuroshio AI<small style="color:#b9c8e6">KTalent</small></span><span>Demo product. All candidates, companies and contacts are generated sample data.</span></div></footer>
+ </section>
+
+ <section class="sec" id="s-desks"><div class="wrap">
+  <h2>Three desks, one talent pool.</h2>
+  <p class="sub">Each person signs in to the part they need. Every change one of them makes shows up for the others.</p>
+  <div class="desks">
+   <div class="desk"><h3>Candidates</h3><ul><li>Upload a resume or claim the profile the agency made</li><li>Follow each application from shortlist to offer</li><li>Accept or decline offers in one place</li><li>One click keeps the profile active</li></ul><button class="btn quiet" type="button" data-login="candidate" data-mode="up">Create a candidate account</button></div>
+   <div class="desk"><h3>Placement agency</h3><ul><li>Bulk-upload hundreds of resumes at once</li><li>Catch duplicates before they reach a client</li><li>Mark placements and clear inactive profiles</li><li>See every update across clients</li></ul><button class="btn quiet" type="button" data-login="agency">Open the agency console</button></div>
+   <div class="desk"><h3>Recruiters</h3><ul><li>Describe the role and the headcount</li><li>Get every active candidate ranked by ATS score</li><li>Move people through shortlist, interview and offer</li><li>Hear when a candidate updates, accepts or drops out</li></ul><button class="btn quiet" type="button" data-login="recruiter">Open the recruiter portal</button></div>
+  </div>
+ </div></section>
+
+ <section class="sec" id="s-score" style="padding-top:0"><div class="wrap">
+  <h2>How a score is built.</h2>
+  <p class="sub">Every candidate gets 100 points across five checks. The bar shows where each point came from, so a recruiter can see why someone ranks where they do.</p>
+  <div class="anat">
+   <span class="sbar big"><i class="s-skill" style="width:45%"></i><i class="s-exp" style="width:20%"></i><i class="s-kw" style="width:20%"></i><i class="s-nice" style="width:10%"></i><i class="s-loc" style="width:5%"></i></span>
+   <div class="anat-k">
+    <div><b>45</b><span>Must-have skills found in the profile or resume</span></div>
+    <div><b>20</b><span>Experience, full marks at the minimum years</span></div>
+    <div><b>20</b><span>Words shared with the job description</span></div>
+    <div><b>10</b><span>Nice-to-have skills</span></div>
+    <div><b>5</b><span>City, remote or will relocate</span></div>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="sec" id="s-updates" style="padding-top:0"><div class="wrap split">
+  <div>
+   <h2>Nobody chases anyone for news.</h2>
+   <p class="sub">A shortlist, an interview, an offer, a new resume, a placement elsewhere: each one becomes an update for the people it concerns.</p>
+   <div class="timeline">
+    <div><b>Active, 0 to 60 days</b><span>Shown to recruiters</span></div>
+    <div><b>60 to 90 days</b><span>Reminder to check in</span></div>
+    <div><b>90+</b><span>Leaves the pool</span></div>
+   </div>
+  </div>
+  <div class="demo-feed"><ul class="feed" id="demoFeed"></ul></div>
+ </div></section>
+
+ <section class="band on-deep"><div class="wrap">
+  <h2>See it with a live pool of sample candidates.</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-login="recruiter">Recruiter demo</button><button class="btn quiet" type="button" data-login="agency">Agency demo</button><button class="btn quiet" type="button" data-login="candidate">Candidate demo</button></div>
+ </div></section>
+ <footer class="sfoot"><div class="wrap"><span>KTalent by Kuroshio AI</span><span>Demo build. Sample data is stored in this browser only.</span></div></footer>
 </div>
 
-<section id="login" class="band" aria-label="Sign in">
- <svg class="cur" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="#fff" stroke-linecap="round">
-   <path d="M-20 330 C 200 250, 380 400, 620 300 S 1000 180, 1240 250" stroke-opacity=".16" stroke-width="2"/>
-   <path d="M-20 360 C 220 280, 400 430, 640 330 S 1020 210, 1240 280" stroke-opacity=".12" stroke-width="2"/>
-   <path d="M-20 300 C 180 220, 360 370, 600 270 S 980 150, 1240 220" stroke-opacity=".1" stroke-width="2"/>
-   <path d="M-20 390 C 240 310, 420 460, 660 360 S 1040 240, 1240 310" stroke-opacity=".08" stroke-width="2"/>
-   <path d="M-20 120 C 260 60, 480 180, 760 100 S 1080 20, 1240 70" stroke-opacity=".07" stroke-width="40"/>
-  </g>
- </svg>
- <div class="wrap" style="padding-top:18px"><div class="top"><button class="home logo" type="button" data-go="top">Kuroshio AI<small>KTalent</small></button><button class="lnk" type="button" data-go="top">Back to home</button></div></div>
- <div class="wrap lgrid">
-  <div>
-   <h1>Hiring that keeps up with the current.</h1>
-   <p>One sign-in for the whole placement loop: candidates keep their resumes fresh, the agency runs the talent pool, and recruiters get a ranked shortlist in seconds.</p>
-   <div class="flow"><div><b>Candidates</b>Upload a resume, update it, track status.</div><div><b>Agency</b>Manage the pool, mark placements, clear inactive profiles.</div><div><b>Recruiters</b>Describe the role, get ATS-ranked matches.</div></div>
-  </div>
-  <form class="lcard" id="lForm" novalidate>
-   <h2 id="lTitle">Sign in to KTalent</h2>
-   <div class="seg" role="group" aria-label="Account type" id="lRole">
-    <button type="button" data-r="candidate" aria-pressed="false">Candidate</button>
-    <button type="button" data-r="recruiter" aria-pressed="true">Recruiter</button>
-    <button type="button" data-r="agency" aria-pressed="false">Agency</button>
-   </div>
-   <div id="lNameRow" hidden><label for="lName">Full name</label><input id="lName" autocomplete="name"></div>
-   <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username">
-   <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password">
-   <div class="err" id="lErr" role="alert"></div>
-   <button class="b" type="submit" id="lBtn">Sign in</button>
-   <div class="switch" id="lSwitch"></div>
-   <div class="demo"><span class="note">Demo accounts, password <b>demo1234</b>. Don't use a real password here.</span><div class="acts" id="lDemo"></div></div>
+<!-- ================= LOGIN ================= -->
+<div id="login">
+ <div class="l-side">
+  <svg class="cur" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#8FB8FF" stroke-width="1.2"><path opacity=".2" d="M0 560C120 500 240 620 360 560S520 470 600 500"/><path opacity=".14" d="M0 610C130 550 250 670 370 610S530 520 600 550"/><path opacity=".1" d="M0 660C140 600 260 720 380 660S540 570 600 600"/></g></svg>
+  <button class="logo" type="button" data-home style="position:relative"><b>KUROSHIO AI</b><span>KTalent</span></button>
+  <div class="copy"><h1 id="lHead">Sign in to your desk.</h1><p id="lSub">Recruiters rank and track candidates, the agency runs the pool, and candidates follow their applications.</p></div>
+ </div>
+ <div class="l-main"><div class="l-card">
+  <h2 id="lTitle">Sign in</h2>
+  <div class="seg" id="lRole" role="group" aria-label="Account type"><button type="button" data-r="candidate">Candidate</button><button type="button" data-r="recruiter">Recruiter</button><button type="button" data-r="agency">Agency</button></div>
+  <form id="lForm" novalidate>
+   <div class="fld" id="lNameRow" hidden><label class="f" for="lName">Full name</label><input class="in" id="lName" autocomplete="name"></div>
+   <div class="fld"><label class="f" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username"></div>
+   <div class="fld"><label class="f" for="lPass">Password</label><input class="in" id="lPass" type="password" autocomplete="current-password"></div>
+   <button class="btn primary" id="lBtn" type="submit" style="width:100%;padding:11px">Sign in</button>
+   <p class="err" id="lErr" role="alert"></p>
   </form>
+  <p class="hint" id="lSwitch"></p>
+  <div class="demo"><h3>Demo accounts</h3><p class="hint">Password for all of them: demo1234</p><div id="lDemo"></div></div>
+  <p style="margin-top:22px"><button class="link" type="button" data-home>Back to the home page</button></p>
+ </div></div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+ <aside class="side">
+  <button class="logo" type="button" data-nav-first><b>KUROSHIO AI</b><span>KTalent</span></button>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="me" id="meSide"></div>
+ </aside>
+ <div class="main">
+  <header class="top">
+   <div><h1 id="pTitle"></h1><p id="pSub"></p></div>
+   <div class="r">
+    <button class="bell" id="bell" type="button" aria-label="Updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bellN" hidden></span></button>
+    <button class="btn quiet sm" id="out" type="button">Sign out</button>
+   </div>
+  </header>
+  <div class="content">
+
+   <!-- shortlist -->
+   <section class="view" id="v-shortlist" hidden>
+    <div class="sl">
+     <form class="panel brief" id="jobForm">
+      <div class="panel-h"><h2>Role brief</h2><button class="link" type="button" id="newJob" style="margin-left:auto">New role</button></div>
+      <div class="panel-b">
+       <div class="fld"><label class="f" for="jobSel">Open role</label><select class="in" id="jobSel"></select></div>
+       <div class="grid2"><div class="fld"><label class="f" for="jCo">Company</label><input class="in" id="jCo" required></div><div class="fld"><label class="f" for="jN">People needed</label><input class="in num" id="jN" type="number" min="1" max="500"></div></div>
+       <div class="fld"><label class="f" for="jTitle">Job title</label><input class="in" id="jTitle" required></div>
+       <div class="fld"><label class="f" for="jReq">Must-have skills <small>comma separated</small></label><input class="in" id="jReq"></div>
+       <div class="fld"><label class="f" for="jNice">Nice-to-have skills</label><input class="in" id="jNice"></div>
+       <div class="grid2"><div class="fld"><label class="f" for="jExp">Min. years</label><input class="in num" id="jExp" type="number" min="0" max="30"></div><div class="fld"><label class="f" for="jLoc">Location</label><select class="in" id="jLoc"></select></div></div>
+       <div class="fld"><label class="f" for="jDesc">Job description</label><textarea class="in" id="jDesc" rows="6"></textarea></div>
+       <button class="btn primary" type="submit" style="width:100%">Save and rank</button>
+       <p class="hint" style="margin-top:8px">Only active candidates are ranked. Placed and removed profiles are left out.</p>
+      </div>
+     </form>
+     <div id="results"></div>
+    </div>
+   </section>
+
+   <!-- pipeline -->
+   <section class="view" id="v-pipeline" hidden>
+    <div class="toolbar"><label class="f" for="plJob" style="margin:0">Role</label><select class="in" id="plJob" style="min-width:280px"></select><span class="hint" id="plNote"></span></div>
+    <div class="board" id="board"></div>
+    <div class="closed" id="closed"></div>
+   </section>
+
+   <!-- updates -->
+   <section class="view" id="v-updates" hidden>
+    <div class="panel"><div class="panel-h"><h2 id="feedH">Updates</h2><button class="link" type="button" id="markRead" style="margin-left:auto">Mark all as read</button></div><div class="panel-b" style="padding-top:4px;padding-bottom:4px"><ul class="feed" id="feed"></ul></div></div>
+   </section>
+
+   <!-- pool -->
+   <section class="view" id="v-pool" hidden>
+    <div class="sum" id="poolSum"></div>
+    <div class="toolbar">
+     <input class="in grow" id="q" type="search" placeholder="Search name, skill, role or city" aria-label="Search the pool">
+     <select class="in" id="fRole" aria-label="Role"></select>
+     <select class="in" id="fSrc" aria-label="Source"><option value="">Any source</option><option value="agency">Uploaded by agency</option><option value="self">Self-registered</option></select>
+     <button class="btn quiet" type="button" id="cleanup">Remove 90+ day inactive</button>
+     <button class="btn quiet" type="button" id="reset">Reset demo data</button>
+    </div>
+    <div class="panel scroll"><table class="tbl" id="poolT"><thead><tr><th>Candidate</th><th>Role</th><th class="hide-m">Exp.</th><th class="hide-m">City</th><th class="hide-m">Source</th><th>Last active</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p style="margin-top:14px;display:flex;gap:12px;align-items:center"><span class="hint" id="poolNote"></span><button class="btn quiet sm" type="button" id="more">Show 50 more</button></p>
+   </section>
+
+   <!-- bulk -->
+   <section class="view" id="v-bulk" hidden>
+    <div class="bulk">
+     <label class="drop" id="drop" for="bFiles"><b>Drop resume files here</b><span class="hint">or click to choose. Plain text (.txt, .md), up to 500 at a time.</span><input id="bFiles" type="file" accept=".txt,.md,text/plain" multiple hidden></label>
+     <div class="panel"><div class="panel-b">
+      <label class="f" for="bPaste">Or paste one resume</label><textarea class="in" id="bPaste" rows="5" placeholder="Name on the first line, then email, phone, skills, experience…"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn quiet sm" type="button" id="bReadPaste">Read pasted resume</button><button class="btn quiet sm" type="button" id="bSample">Load 25 sample resumes</button></div>
+     </div></div>
+    </div>
+    <div id="bOut" style="margin-top:20px"></div>
+   </section>
+
+   <!-- duplicates -->
+   <section class="view" id="v-dups" hidden><p class="hint" style="margin-bottom:16px">Profiles that share an email, a phone number or a name and role. This happens when the agency uploads a resume and the candidate also signs up. Merging keeps the candidate's account and applications and the newest resume.</p><div id="dupList"></div></section>
+
+   <!-- candidate profile -->
+   <section class="view" id="v-profile" hidden>
+    <div class="cgrid">
+     <form class="panel" id="cForm">
+      <div class="panel-h"><h2 id="cHead">Your profile</h2><span class="src" id="cSrc" style="margin-left:auto"></span></div>
+      <div class="panel-b">
+       <div class="grid2"><div class="fld"><label class="f" for="cName">Full name</label><input class="in" id="cName" required></div><div class="fld"><label class="f" for="cEmail">Email</label><input class="in" id="cEmail" readonly></div></div>
+       <div class="grid2"><div class="fld"><label class="f" for="cPhone">Phone</label><input class="in" id="cPhone"></div><div class="fld"><label class="f" for="cLoc">City</label><select class="in" id="cLoc"></select></div></div>
+       <div class="grid2"><div class="fld"><label class="f" for="cRole">Target role</label><select class="in" id="cRole"></select></div><div class="fld"><label class="f" for="cExp">Years of experience</label><input class="in num" id="cExp" type="number" min="0" max="40"></div></div>
+       <div class="grid2"><div class="fld"><label class="f" for="cNotice">Available to join</label><select class="in" id="cNotice"></select></div><div class="fld" style="display:flex;align-items:flex-end"><label class="check"><input type="checkbox" id="cReloc"> Open to relocate</label></div></div>
+       <div class="fld"><label class="f" for="cSkills">Skills <small>comma separated</small></label><input class="in" id="cSkills"></div>
+       <div class="fld"><label class="f" for="cEdu">Education</label><input class="in" id="cEdu"></div>
+       <div class="fld"><label class="f" for="cResume">Resume</label><textarea class="in" id="cResume" rows="10"></textarea>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center"><label class="btn quiet sm" for="cFile">Upload .txt resume</label><input type="file" id="cFile" accept=".txt,.md,text/plain" hidden><select class="in" id="cSample" style="width:auto;font-size:13px;padding:6px 8px"><option value="">Load a sample resume…</option></select></div></div>
+       <button class="btn primary" type="submit">Save profile</button>
+      </div>
+     </form>
+     <div><div id="meState"></div><div class="panel" style="margin-top:16px"><div class="panel-h"><h2>Recent updates</h2><button class="link" type="button" data-nav="updates" style="margin-left:auto">See all</button></div><div class="panel-b" style="padding-top:0;padding-bottom:0"><ul class="feed" id="miniFeed"></ul></div></div></div>
+    </div>
+   </section>
+
+   <!-- applications -->
+   <section class="view" id="v-apps" hidden><div id="appList"></div></section>
+
+  </div>
  </div>
-</section>
+</div>
 
-<header class="band">
- <svg class="cur" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="#fff" stroke-linecap="round">
-   <path d="M-20 330 C 200 250, 380 400, 620 300 S 1000 180, 1240 250" stroke-opacity=".16" stroke-width="2"/>
-   <path d="M-20 360 C 220 280, 400 430, 640 330 S 1020 210, 1240 280" stroke-opacity=".12" stroke-width="2"/>
-   <path d="M-20 300 C 180 220, 360 370, 600 270 S 980 150, 1240 220" stroke-opacity=".1" stroke-width="2"/>
-   <path d="M-20 390 C 240 310, 420 460, 660 360 S 1040 240, 1240 310" stroke-opacity=".08" stroke-width="2"/>
-   <path d="M-20 120 C 260 60, 480 180, 760 100 S 1080 20, 1240 70" stroke-opacity=".07" stroke-width="40"/>
-  </g>
- </svg>
- <div class="wrap">
-  <div class="top"><div class="logo">Kuroshio AI<small>KTalent</small></div><div class="who" id="who"></div></div>
-  <div class="hero">
-   <div>
-    <h1 id="hTitle">The right 50 people, ranked before lunch.</h1>
-    <p id="hSub">KTalent keeps every candidate's resume current, clears out anyone idle for three months, and turns a recruiter's job description into an ATS-ranked shortlist.</p>
-   </div>
-   <div class="stats" id="stats"></div>
-  </div>
-  <nav role="tablist" id="tabs">
-   <button role="tab" data-t="recruiter" aria-selected="true">Recruiter portal</button>
-   <button role="tab" data-t="pool" aria-selected="false">Talent pool</button>
-   <button role="tab" data-t="candidate" aria-selected="false" id="tabCand">Candidate portal</button>
-  </nav>
- </div>
-</header>
-
-<main class="band"><div class="wrap">
-
- <section id="v-recruiter">
-  <div class="grid">
-   <form class="panel" id="jobForm">
-    <h2>Describe the role</h2>
-    <div class="presets" id="presets"></div>
-    <div class="row2">
-     <div><label for="jCompany">Company</label><input id="jCompany" required></div>
-     <div><label for="jCount">Candidates needed</label><input id="jCount" type="number" min="1" max="500" required></div>
-    </div>
-    <label for="jTitle">Job title</label><input id="jTitle" required>
-    <label for="jReq">Must-have skills <span class="note">(comma separated)</span></label><input id="jReq" required>
-    <label for="jNice">Nice-to-have skills</label><input id="jNice">
-    <div class="row2">
-     <div><label for="jExp">Min. experience (yrs)</label><input id="jExp" type="number" min="0" max="30"></div>
-     <div><label for="jLoc">Location</label><select id="jLoc"></select></div>
-    </div>
-    <label for="jDesc">Job description</label><textarea id="jDesc"></textarea>
-    <div class="acts"><button class="b" type="submit">Rank candidates</button><span class="note">Only active candidates are ranked.</span></div>
-   </form>
-   <div>
-    <div id="results"></div>
-   </div>
-  </div>
-  <div class="how"><h2>How the ATS score is built</h2><div class="rules">
-   <div><em>45</em><b>Must-have skills</b>Share of required skills found in the profile or resume.</div>
-   <div><em>20</em><b>Experience</b>Full marks at the minimum; partial credit below it.</div>
-   <div><em>20</em><b>Description keywords</b>Overlap between job description terms and the resume.</div>
-   <div><em>10</em><b>Nice-to-have</b>Share of bonus skills matched.</div>
-   <div><em>5</em><b>Location</b>Same city, or open to relocate / remote.</div>
-  </div></div>
- </section>
-
- <section id="v-pool" hidden>
-  <div class="tbar">
-   <input id="q" type="search" placeholder="Search name, skill, role…" aria-label="Search candidates">
-   <select id="fStatus" aria-label="Filter by status">
-    <option value="all">All statuses</option><option value="active">Active</option><option value="risk">Inactive 60+ days</option><option value="placed">Placed</option><option value="removed">Removed</option>
-   </select>
-   <button class="b" type="button" id="bulk">Bulk upload resumes</button>
-   <button class="g" type="button" id="cleanup">Run 3-month cleanup</button>
-   <button class="g" type="button" id="reset">Reset demo data</button>
-  </div>
-  <p class="note" id="poolNote"></p>
-  <div class="tw scroll"><table class="stack" id="poolT"><thead><tr><th>Candidate</th><th>Role</th><th>Exp.</th><th>Location</th><th>Last active</th><th>Status</th></tr></thead><tbody></tbody></table></div>
- </section>
-
- <section id="v-candidate" hidden>
-  <div class="grid">
-   <form class="panel" id="cForm">
-    <h2 id="cHead">Add or update your resume</h2>
-    <p class="note" style="margin:0">Already registered? Enter the same email to update your profile. Every update resets your 3-month activity clock.</p>
-    <div class="row2">
-     <div><label for="cName">Full name</label><input id="cName" required></div>
-     <div><label for="cEmail">Email</label><input id="cEmail" type="email" required></div>
-    </div>
-    <div class="row2">
-     <div><label for="cPhone">Phone</label><input id="cPhone" type="tel"></div>
-     <div><label for="cLoc">City</label><select id="cLoc"></select></div>
-    </div>
-    <div class="row2">
-     <div><label for="cRole">Target role</label><input id="cRole" required></div>
-     <div><label for="cExp">Experience (yrs)</label><input id="cExp" type="number" min="0" max="40" required></div>
-    </div>
-    <label for="cSkills">Skills <span class="note">(comma separated)</span></label><input id="cSkills" required>
-    <label for="cEdu">Education</label><input id="cEdu">
-    <label><input id="cReloc" type="checkbox" style="width:auto;min-height:0;margin-right:6px">Open to relocate or remote</label>
-    <label for="cFile">Resume file <span class="note">(.txt or .md is read into the box below)</span></label><input id="cFile" type="file" accept=".txt,.md,text/plain">
-    <label for="cResume">Resume text</label><textarea id="cResume" placeholder="Paste your resume here"></textarea>
-    <div class="acts"><button class="b" type="submit">Save profile</button><select id="cSample" aria-label="Load a sample resume" style="width:auto;flex:1 1 200px"><option value="">Load a sample resume…</option></select></div>
-   </form>
-   <div class="panel">
-    <div id="me"></div>
-    <h2>How your profile is handled</h2>
-    <div class="rules" style="margin-top:0">
-     <div><b>Active</b>Visible to recruiters and ranked for matching roles.</div>
-     <div><b>Inactive 60+ days</b>A reminder is due: update your resume to stay listed.</div>
-     <div><b>Removed after 90 days</b>No update for 3 months takes you out of the pool.</div>
-     <div><b>Placed</b>Once you accept an offer you leave the pool as placed.</div>
-    </div>
-    <div class="agencyOnly"><h3 style="margin:22px 0 8px;font-size:18px">Recently updated</h3>
-    <div id="recent"></div></div>
-   </div>
-  </div>
- </section>
-
- </div></main>
-<footer class="band"><div class="wrap"><span>Kuroshio AI · KTalent demo</span><span>All candidates, companies and contacts are generated sample data. Changes are saved in this browser only.</span></div></footer>
-
-<dialog id="bdlg"><div class="in">
- <h2 style="font-size:24px">Bulk upload resumes</h2>
- <p class="note" style="margin:6px 0 0">Drop many resume files at once (.txt or .md). KTalent reads each one for name, email, phone, experience, city and skills, then suggests a role. Check the rows, then add them to the pool.</p>
- <label class="drop" id="drop" for="bFiles"><b>Drop resume files here</b><span class="note">or click to choose files</span></label>
- <input id="bFiles" type="file" multiple accept=".txt,.md,text/plain" hidden>
- <div class="acts" style="margin-top:8px"><button class="g" type="button" id="bSample">Try with 25 sample resumes</button></div>
- <div id="bOut"></div>
- <div class="acts"><button class="b" type="button" id="bAdd" disabled>Add to pool</button><button class="g" type="button" id="bClose">Close</button></div>
-</div></dialog>
-<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
-<div class="toast" id="toast" role="status"></div>
-
+<dialog class="drawer" id="drawer" aria-labelledby="dwTitle"><div id="dw"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const DAY=864e5, KEY='ktalent-demo-v4';
+const DAY=864e5,KEY='ktalent-demo-v7';
 const today=new Date();today.setHours(12,0,0,0);
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 const days=d=>Math.max(0,Math.floor((Date.now()-new Date(d))/DAY));
+const rel=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.floor(m)+' min ago';if(m<1440)return Math.floor(m/60)+' h ago';const d=Math.floor(m/1440);return d===1?'yesterday':d+' days ago'};
 const setHash=h=>{try{history.replaceState(null,'',h)}catch(e){}};
-const norm=s=>s.toLowerCase().trim();
+const norm=s=>String(s||'').toLowerCase().trim();
 const list=s=>String(s||'').split(',').map(norm).filter(Boolean);
+const digits=s=>String(s||'').replace(/\D/g,'');
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
 const CITIES=['Dubai','Abu Dhabi','Sharjah','Trivandrum','Kochi','Bengaluru','Chennai','Remote'];
-
 const ROLES={
  'Software engineer':{core:['java','python','javascript','sql','git','rest api','data structures'],extra:['spring boot','react','node.js','docker','aws','microservices','typescript','kubernetes','system design','go']},
  'AI/ML engineer':{core:['python','machine learning','pytorch','numpy','pandas','sql'],extra:['tensorflow','deep learning','nlp','llm','computer vision','scikit-learn','mlops','docker','aws','transformers','rag','statistics']},
@@ -536,291 +633,493 @@ function seedData(){
  }});
  return out;
 }
-let db;
-try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!Array.isArray(db))db=seedData();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
-
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
-function cleanup(){let n=0;for(const c of db)if(c.status==='active'&&days(c.lastActive)>90){c.status='removed';c.removedAt=today.getTime();n++}save();return n}
-const statusOf=c=>c.status==='active'&&days(c.lastActive)>=60?'risk':c.status;
-const pill=c=>{const s=statusOf(c);const lab={active:'Active',risk:'Inactive '+days(c.lastActive)+'d',placed:'Placed',removed:'Removed'}[s];return `<span class="pill s-${s}">${lab}</span>`};
-
-function stats(){
- const a=db.filter(c=>c.status==='active').length,p=db.filter(c=>c.status==='placed').length,r=db.filter(c=>c.status==='removed').length,k=db.filter(c=>statusOf(c)==='risk').length;
- $('#stats').innerHTML=[[a,'Active candidates'],[k,'Inactive 60+ days'],[p,'Placed'],[r,'Removed for inactivity']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
-}
-
-/* ---------- auth ---------- */
-const PW='demo1234';
-const STAFF=[{role:'recruiter',email:'hr@kairolabs.example',name:'Rania Haddad',company:'Kairo Labs'},{role:'recruiter',email:'talent@nimbusfintech.example',name:'Vikram Menon',company:'Nimbus Fintech'},{role:'agency',email:'admin@ktalent.example',name:'KTalent Agency',company:'Kuroshio AI'}];
-const ACCESS={candidate:['candidate'],recruiter:['recruiter'],agency:['pool','recruiter','candidate']};
-let me=null,lRole='recruiter',lMode='in';
-try{me=JSON.parse(sessionStorage.getItem('kt-session'))}catch(e){}
-const demoCand=()=>db.find(c=>c.status==='active'&&days(c.lastActive)<30);
-function renderLogin(){
- document.querySelectorAll('#lRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===lRole));
- const reg=lMode==='up';
- $('#lTitle').textContent=reg?'Create your candidate account':'Sign in to KTalent';
- $('#lNameRow').hidden=!reg;$('#lBtn').textContent=reg?'Create account':'Sign in';
- $('#lRole').hidden=reg;
- $('#lSwitch').innerHTML=lRole!=='candidate'?'':reg?'Already registered? <button type="button" data-m="in">Sign in</button>':'New candidate? <button type="button" data-m="up">Create an account</button>';
- const d=demoCand();
- const acc=lRole==='candidate'?(d?[{email:d.email,name:d.name}]:[]):STAFF.filter(x=>x.role===lRole);
- $('#lDemo').innerHTML=acc.map(a=>`<button class="g" type="button" data-e="${esc(a.email)}">${esc(a.name)}</button>`).join('');
- $('#lErr').textContent='';
-}
-$('#lRole').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){lRole=b.dataset.r;lMode='in';renderLogin()}});
-$('#lSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;renderLogin()}});
-$('#lDemo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){$('#lEmail').value=b.dataset.e;$('#lPass').value=PW;$('#lBtn').focus()}});
-$('#lForm').addEventListener('submit',e=>{e.preventDefault();
- const email=norm($('#lEmail').value),pw=$('#lPass').value,err=m=>$('#lErr').textContent=m;
- if(!email||!pw)return err('Enter your email and password.');
- if(lMode==='up'){
-  const name=$('#lName').value.trim();if(!name)return err('Enter your full name.');
-  if(pw.length<8)return err('Use at least 8 characters for the password.');
-  if(db.find(c=>c.email===email))return err('That email is already registered. Sign in instead.');
-  const c={id:'c'+Date.now(),email,name,phone:'',loc:CITIES[0],reloc:false,role:'',exp:0,skills:[],edu:'',lastActive:Date.now(),status:'active',resume:'',pw};
-  db.unshift(c);save();stats();return login({role:'candidate',email,name},true);
- }
- if(lRole==='candidate'){const c=db.find(x=>x.email===email);
-  if(!c||(c.pw||PW)!==pw)return err('Email or password is not right.');
-  if(c.status==='removed')return err('This profile was removed after 3 months of inactivity. Ask the agency to restore it.');
-  return login({role:'candidate',email,name:c.name});}
- const u=STAFF.find(x=>x.email===email&&x.role===lRole);
- if(!u||pw!==PW)return err('Email or password is not right for a '+lRole+' account.');
- login(u);
-});
-const WTS=[['Must-have skills','Required skills found in profile or resume',45],['Experience','Full marks at the minimum years',20],['Description keywords','Overlap with the job description',20],['Nice-to-have skills','Bonus skills matched',10],['Location','Same city, remote, or open to relocate',5]];
-$('#wts').innerHTML=WTS.map(([a,b,w])=>`<div class="wt"><span>${a}<small>${b}</small></span><div><i style="width:${w/45*100}%"></i></div><b>${w}</b></div>`).join('');
-function pub(v,role,mode){document.body.dataset.pub=v;
- if(v==='login'){lRole=role||lRole;lMode=mode||'in';renderLogin();window.scrollTo(0,0);setTimeout(()=>$('#lEmail').focus(),50)}}
-document.addEventListener('click',e=>{
- const l=e.target.closest('[data-login]');if(l&&!me){pub('login',l.dataset.login,l.dataset.mode);return}
- const g=e.target.closest('[data-go]');if(g&&!me){if(document.body.dataset.pub!=='home')pub('home');const t=$('#s-'+g.dataset.go);t&&t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-});
-function heroMock(){const t=ranked.slice(0,5);
- $('#mRows').innerHTML=t.map((r,i)=>`<div class="mrow"><span class="n">${i+1}</span><div><b>${esc(r.c.name)}</b><small>${esc(r.c.exp)} yrs, ${esc(r.c.loc)}, ${esc(r.reqHit.length)}/${esc(job.req.length)} must-haves</small></div><div class="ring" style="--p:${r.total};--rc:var(--co2)"><b>${r.total}</b></div></div>`).join('');}
-function login(u,fresh){me=u;try{sessionStorage.setItem('kt-session',JSON.stringify(u))}catch(e){}
- $('#lPass').value='';enter();if(fresh)toast('Account created — add your resume to join the talent pool');}
-function logout(){me=null;try{sessionStorage.removeItem('kt-session')}catch(e){}document.body.removeAttribute('data-auth');setHash(location.pathname);pub('home');window.scrollTo(0,0)}
-function enter(){
- document.body.dataset.auth=me.role;
- const ini=me.name.split(' ').map(w=>w[0]).slice(0,2).join('');
- $('#who').innerHTML=`<span class="av">${esc(ini)}</span><span><b>${esc(me.name)}</b><br><span style="opacity:.8">${{candidate:'Candidate',recruiter:'Recruiter · '+esc(me.company||''),agency:'Agency admin'}[me.role]}</span></span><button type="button" id="out">Sign out</button>`;
- $('#out').onclick=logout;
- const H={candidate:['Keep your profile in the current.','Update your resume any time. Profiles with no activity for 3 months leave the pool, so check in when you are still looking.'],
-  recruiter:[`Find the right people for ${me.company}.`,'Describe the role and KTalent ranks every active candidate in the agency pool by ATS score.'],
-  agency:['The whole talent pool, at a glance.','Track every candidate, mark placements, run the 3-month cleanup and rank candidates for any client role.']}[me.role];
- $('#hTitle').textContent=H[0];$('#hSub').textContent=H[1];
- $('#tabCand').textContent=me.role==='candidate'?'My profile':'Candidate portal';
- document.querySelectorAll('#tabs button').forEach(b=>b.hidden=!ACCESS[me.role].includes(b.dataset.t));
- if(me.role==='recruiter'){const p=PRESETS.find(x=>x.co===me.company);if(p){fillJob(p);rank()}else $('#jCompany').value=me.company}
- show(location.hash.slice(1));
-}
-
-/* ---------- tabs ---------- */
-const TABS=['recruiter','pool','candidate'];
-function show(t){const ok=me?ACCESS[me.role]:TABS;if(!ok.includes(t))t=ok[0];
- document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
- TABS.forEach(x=>$('#v-'+x).hidden=x!==t);
- if(t==='pool')renderPool();if(t==='candidate'){renderRecent();renderMe()}}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setHash('#'+b.dataset.t);show(b.dataset.t)}});
-window.addEventListener('hashchange',()=>{if(me)show(location.hash.slice(1))});
-
-/* ---------- ATS scoring ---------- */
-const STOP=new Set('and or the a an to of in for with on at by as is are be we you our your will from this that using use build run own take part strong required large production work across into about'.split(' '));
-function terms(text){return [...new Set((text.toLowerCase().match(/[a-z][a-z0-9.+#/-]{1,}/g)||[]).filter(w=>!STOP.has(w)&&w.length>2))]}
-function has(c,skill){const s=c.skills.map(norm);if(s.includes(skill))return true;return (' '+c.resume.toLowerCase()+' ').includes(skill)}
-function score(c,j){
- const reqHit=j.req.filter(s=>has(c,s)),reqMiss=j.req.filter(s=>!has(c,s)),niceHit=j.nice.filter(s=>has(c,s));
- const skill=j.req.length?reqHit.length/j.req.length:1;
- const nice=j.nice.length?niceHit.length/j.nice.length:0;
- const exp=j.exp?Math.min(1,c.exp/j.exp):1;
- const rt=c.resume.toLowerCase()+' '+c.skills.join(' ');
- const kw=j.terms.length?j.terms.filter(t=>rt.includes(t)).length/j.terms.length:0;
- const loc=j.loc==='Any'||c.loc===j.loc||c.reloc||j.loc==='Remote'?1:0;
- const parts={skill:skill*45,exp:exp*20,kw:Math.min(1,kw*2.4)*20,nice:nice*10,loc:loc*5};
- const total=Math.round(Object.values(parts).reduce((a,b)=>a+b,0));
- return {c,total,parts,reqHit,reqMiss,niceHit};
-}
-let ranked=[],job=null;
-function rank(){
- const req=list($('#jReq').value),nice=list($('#jNice').value);
- job={co:$('#jCompany').value.trim(),title:$('#jTitle').value.trim(),n:+$('#jCount').value||10,req,nice,exp:+$('#jExp').value||0,loc:$('#jLoc').value,terms:terms($('#jDesc').value+' '+$('#jTitle').value)};
- ranked=db.filter(c=>c.status==='active').map(c=>score(c,job)).sort((a,b)=>b.total-a.total||b.c.lastActive-a.c.lastActive);
- renderResults();
-}
-let showAll=false;
-function renderResults(){
- if(!job){$('#results').innerHTML='<div class="empty">Pick a preset or describe a role, then press Rank candidates.</div>';return}
- const n=job.n,strong=ranked.filter(r=>r.total>=70).length;
- const shown=showAll?ranked:ranked.slice(0,Math.min(n,ranked.length));
- const gap=Math.max(0,n-strong);
- $('#results').innerHTML=`
- <h2 style="font-size:clamp(24px,3vw,32px)">${esc(strong)} strong matches for ${esc(n)} ${esc(job.title)} openings at ${esc(job.co||'your company')}</h2>
- <div class="sum"><div><b>${ranked.length}</b><span>Active profiles scored</span></div><div><b>${strong}</b><span>Scored 70 or more</span></div><div><b>${Math.min(n,ranked.length)}</b><span>On the shortlist</span></div><div><b>${ranked.length?ranked[0].total:0}</b><span>Top score</span></div></div>${gap?`<div class="gap">${gap} of ${n} openings have no 70+ match yet: source beyond the pool or relax the must-haves.</div>`:''}
- <div class="acts" style="margin:0 0 12px"><button class="g" type="button" id="copyCsv">Copy shortlist as CSV</button><button class="g" type="button" id="toggleAll">${showAll?'Show shortlist only':'Show all '+ranked.length}</button></div>
- <div class="res">${shown.map((r,i)=>card(r,i,n)).join('')}</div>`;
-}
-function card(r,i,n){const c=r.c;const p=r.parts;
- return `<article class="card${i<n?' top':''}">
-  <div class="rank">${i+1}</div>
-  <div><h3>${esc(c.name)}</h3>
-   <div class="meta">${esc(c.role)} · ${esc(c.exp)} yrs · ${esc(c.loc)}${c.reloc?' · open to relocate':''} · active ${days(c.lastActive)}d ago</div>
-   <div>${r.reqHit.map(s=>`<span class="tag m">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="tag x">${esc(s)}</span>`).join('')}${r.niceHit.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
-   <div class="brk">${[['Skills',p.skill,45],['Experience',p.exp,20],['Keywords',p.kw,20],['Bonus',p.nice,10],['Location',p.loc,5]].map(([l,v,m])=>`<div>${l} ${Math.round(v)}/${m}<i><s style="width:${v/m*100}%"></s></i></div>`).join('')}</div>
-  </div>
-  <div class="score"><div class="ring" style="--p:${r.total};--rc:${r.total>=70?'var(--co2)':r.total>=50?'var(--warn)':'var(--bad)'}" aria-label="ATS score ${r.total} of 100"><b>${r.total}</b></div>
-   <div class="acts" style="margin-top:0;justify-content:flex-end"><button class="g" type="button" data-view="${esc(c.id)}">Resume</button><button class="b" type="button" data-offer="${esc(c.id)}">Offer</button></div></div>
- </article>`}
-$('#results').addEventListener('click',e=>{
- const v=e.target.closest('[data-view]'),o=e.target.closest('[data-offer]');
- if(v)openCand(v.dataset.view);
- if(o)place(o.dataset.offer,job?.co);
- if(e.target.id==='toggleAll'){showAll=!showAll;renderResults()}
- if(e.target.id==='copyCsv'){
-  const rows=[['Rank','Name','Email','Phone','Role','Experience','City','ATS score','Missing skills']].concat(ranked.slice(0,job.n).map((r,i)=>[i+1,r.c.name,r.c.email,r.c.phone,r.c.role,r.c.exp,r.c.loc,r.total,r.reqMiss.join('; ')]));
-  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
-  navigator.clipboard.writeText(csv).then(()=>toast('Shortlist copied — paste into a spreadsheet'),()=>toast('Copy was blocked by the browser'));
- }
-});
-function place(id,co){const c=db.find(x=>x.id===id);if(!c)return;
- c.status='placed';c.placedAt=co||'Client';c.lastActive=today.getTime();save();stats();
- if(job){ranked=ranked.filter(r=>r.c.id!==id);renderResults()}
- if(!$('#v-pool').hidden)renderPool();
- if($('#dlg').open)$('#dlg').close();
- toast(`${c.name} marked as placed at ${c.placedAt}`);
-}
-function fillJob(p){$('#jCompany').value=p.co;$('#jTitle').value=p.title;$('#jCount').value=p.n;$('#jReq').value=p.req;$('#jNice').value=p.nice;$('#jExp').value=p.exp;$('#jLoc').value=p.loc;$('#jDesc').value=p.desc}
-$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="g" type="button" data-p="${i}">${esc(p.title)}</button>`).join('');
-$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){fillJob(PRESETS[b.dataset.p]);showAll=false;rank()}});
-$('#jLoc').innerHTML=['Any',...CITIES].map(c=>`<option>${c}</option>`).join('');
-$('#jobForm').addEventListener('submit',e=>{e.preventDefault();showAll=false;rank()});
-
-/* ---------- pool ---------- */
-function renderPool(){
- const q=norm($('#q').value),f=$('#fStatus').value;
- const rows=db.filter(c=>(f==='all'||statusOf(c)===f||(f==='active'&&statusOf(c)==='risk'))&&(!q||(c.name+' '+c.role+' '+c.skills.join(' ')+' '+c.loc).toLowerCase().includes(q))).sort((a,b)=>b.lastActive-a.lastActive);
- $('#poolNote').textContent=`${rows.length} of ${db.length} profiles shown. Click a row to view the resume, mark placed or log activity.`;
- $('#poolT tbody').innerHTML=rows.map(c=>`<tr class="clk" data-id="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b><br><span class="note">${esc(c.email)}</span></td><td>${esc(c.role)}</td><td>${esc(c.exp)} yrs</td><td>${esc(c.loc)}</td><td>${fmt(c.lastActive)}<br><span class="note">${days(c.lastActive)} days ago</span></td><td>${pill(c)}${c.status==='placed'?`<br><span class="note">${esc(c.placedAt)}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="6">No candidates match.</td></tr>';
-}
-$('#q').addEventListener('input',renderPool);$('#fStatus').addEventListener('change',renderPool);
-$('#poolT').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openCand(r.dataset.id)});
-$('#poolT').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-id]');if(r&&e.key==='Enter')openCand(r.dataset.id)});
-$('#cleanup').addEventListener('click',()=>{const n=cleanup();stats();renderPool();toast(n?`${n} candidates inactive for over 3 months were removed`:'No one is past 3 months of inactivity')});
-$('#reset').addEventListener('click',()=>{db=seedData();cleanup();save();stats();renderPool();job=null;renderResults();toast('Demo data reset')});
-
-function openCand(id){const c=db.find(x=>x.id===id);if(!c)return;
- $('#dlgIn').innerHTML=`<h2 style="font-size:26px">${esc(c.name)}</h2><div style="margin-top:6px">${pill(c)}</div>
- <dl class="kv"><dt>Role</dt><dd>${esc(c.role)} · ${esc(c.exp)} yrs</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone)}</dd><dt>City</dt><dd>${esc(c.loc)}${c.reloc?' (open to relocate)':''}</dd><dt>Education</dt><dd>${esc(c.edu)}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)} (${days(c.lastActive)} days ago)</dd>${c.status==='placed'?`<dt>Placed at</dt><dd>${esc(c.placedAt)}</dd>`:''}</dl>
- <div>${c.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
- <h3 style="margin:14px 0 6px;font-size:16px">Resume</h3><pre>${esc(c.resume)}</pre>
- <div class="acts">${c.status==='active'?`<button class="b" type="button" data-act="place">Mark placed</button>`:''}${c.status!=='placed'?`<button class="g" type="button" data-act="touch">Log activity today${c.status==='removed'?' and restore':''}</button>`:`<button class="g" type="button" data-act="touch">Return to pool</button>`}<button class="g" type="button" data-act="close">Close</button></div>`;
- $('#dlgIn').onclick=e=>{const a=e.target.dataset.act;if(!a)return;
-  if(a==='close')$('#dlg').close();
-  if(a==='place')place(c.id,job?.co||'Client');
-  if(a==='touch'){c.status='active';c.lastActive=today.getTime();delete c.placedAt;save();stats();renderPool();if(job)rank();$('#dlg').close();toast(`${c.name} is active again`)}
- };
- $('#dlg').showModal();
-}
-$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
-
-/* ---------- bulk upload ---------- */
-const VOCAB=[...new Set(Object.values(ROLES).flatMap(r=>[...r.core,...r.extra]))];
-function parseResume(text,file){
- const t=text.replace(/\r/g,''),lo=t.toLowerCase();
- const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
- const email=(t.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'';
- const phone=(t.match(/(\+?\d[\d\s-]{6,}\d)/)||[])[1]||'';
- let name=(lines[0]||file).replace(/[^\p{L} .'-]/gu,'').trim();
- name=name.toLowerCase().replace(/\b\p{L}/gu,m=>m.toUpperCase());
- const skills=VOCAB.filter(k=>new RegExp('(^|[^a-z])'+k.replace(/[.+/]/g,'\\$&')+'([^a-z]|$)').test(lo));
- const exp=+((lo.match(/(\d{1,2})\+?\s*(?:years|yrs)/)||[])[1]||0);
- const loc=CITIES.find(c=>lo.includes(c.toLowerCase()))||'Remote';
- let role='',best=-1;for(const [r,v] of Object.entries(ROLES)){const sc=v.core.filter(k=>skills.includes(k)).length*2+v.extra.filter(k=>skills.includes(k)).length+(lo.includes(r.toLowerCase())?4:0);if(sc>best){best=sc;role=r}}
- const edu=lines.find(l=>/b\.?tech|b\.?e\.|m\.?tech|b\.?sc|m\.?sc|mca|bca|b\.com|mba/i.test(l))||'';
- return {name,email:norm(email),phone,skills,exp,loc,role,edu,reloc:/relocat|remote/.test(lo),resume:t.trim(),file};
-}
-let staged=[];
-function renderStaged(){
- const dup=x=>!x.email||db.some(c=>c.email===x.email);
- staged.forEach(x=>{if(x.ok===undefined)x.ok=!dup(x)});
- $('#bOut').innerHTML=staged.length?`<p class="note" style="margin:12px 0 0">${staged.length} files read · ${staged.filter(x=>x.ok).length} selected. Rows without an email, or already in the pool, are unticked.</p><div class="scroll"><table><thead><tr><th></th><th>Candidate</th><th>Suggested role</th><th>Exp.</th><th>Skills found</th></tr></thead><tbody>${staged.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${x.ok?'checked':''} aria-label="Include ${esc(x.name)}"></td><td><b>${esc(x.name)}</b><br><span class="note">${esc(x.email||'no email found')}${dup(x)&&x.email?' · already in pool':''}</span></td><td>${esc(x.role)}</td><td>${x.exp}</td><td>${esc(x.skills.length)}</td></tr>`).join('')}</tbody></table></div>`:'';
- const n=staged.filter(x=>x.ok).length;$('#bAdd').disabled=!n;$('#bAdd').textContent=n?`Add ${n} to pool`:'Add to pool';
-}
-function readFiles(files){const fs=[...files].filter(f=>f.size<300000).slice(0,500);
- Promise.all(fs.map(f=>f.text().then(t=>parseResume(t,f.name)))).then(r=>{staged=staged.concat(r);renderStaged()});}
-$('#bulk').addEventListener('click',()=>{staged=[];renderStaged();$('#bdlg').showModal()});
-$('#bClose').addEventListener('click',()=>$('#bdlg').close());
-$('#bFiles').addEventListener('change',e=>{readFiles(e.target.files);e.target.value=''});
-const drop=$('#drop');
-['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
-['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
-drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
-$('#bOut').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!==undefined){staged[i].ok=e.target.checked;renderStaged()}});
-$('#bSample').addEventListener('click',()=>{
- const sd=seed;seed=99+staged.length;const rn=Object.keys(ROLES);const out=[];
- for(let k=0;k<25;k++){const r=pick(rn),R2=ROLES[r];const c={name:pick(FIRST)+' '+pick(LAST),role:r,exp:Math.floor(rnd()*9),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.4,skills:[...sample(R2.core,Math.max(2,Math.round(R2.core.length*(.5+rnd()*.5)))),...sample(R2.extra,1+Math.floor(rnd()*4))],edu:pick(EDU)};
-  c.email=c.name.toLowerCase().replace(' ','.')+(k+staged.length)+'@example.com';c.phone='555-02'+String(10+k);
-  out.push(parseResume(makeResume(c),c.name+'.txt'));}
- seed=sd;staged=staged.concat(out);renderStaged();});
-$('#bAdd').addEventListener('click',()=>{
- const add=staged.filter(x=>x.ok);let n=0;
- for(const x of add){if(db.some(c=>c.email===x.email))continue;
-  db.unshift({id:'c'+Date.now()+'-'+n,name:x.name,email:x.email,phone:x.phone,loc:x.loc,reloc:x.reloc,role:x.role,exp:x.exp,skills:x.skills,edu:x.edu,lastActive:Date.now(),status:'active',resume:x.resume,source:'bulk'});n++}
- save();stats();renderPool();if(job)rank();$('#bdlg').close();staged=[];
- toast(`${n} resumes added to the talent pool`);});
-
-/* ---------- candidate portal ---------- */
-$('#cLoc').innerHTML=CITIES.map(c=>`<option>${c}</option>`).join('');
-$('#cEmail').addEventListener('change',()=>{if(me?.role==='candidate')return;const c=db.find(x=>x.email===norm($('#cEmail').value));if(!c)return;
- $('#cName').value=c.name;$('#cPhone').value=c.phone;$('#cLoc').value=c.loc;$('#cRole').value=c.role;$('#cExp').value=c.exp;$('#cSkills').value=c.skills.join(', ');$('#cEdu').value=c.edu;$('#cReloc').checked=c.reloc;$('#cResume').value=c.resume;
- $('#cHead').textContent='Update your profile';toast('Found your profile — edit and save');});
-$('#cFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('Use a text file under 200 KB');return}f.text().then(t=>{$('#cResume').value=t;toast('Resume text loaded')})});
 const SAMPLES=[
  ['Asha Varghese','AI/ML engineer',4,'Kochi','python, machine learning, pytorch, llm, rag, nlp, transformers, sql, docker, mlops','M.Tech Data Science'],
  ['Omar Saleh','Software engineer',6,'Dubai','java, spring boot, microservices, sql, rest api, git, aws, docker, kubernetes, system design','B.E. Information Technology'],
  ['Neha Kulkarni','Data analyst',3,'Abu Dhabi','sql, excel, python, statistics, power bi, tableau, a/b testing, pandas','M.Sc Statistics'],
  ['Joel Fernandes','DevOps engineer',5,'Trivandrum','linux, docker, kubernetes, ci/cd, git, aws, terraform, helm, prometheus, bash','B.Tech Computer Science'],
  ['Layla Khalil','Frontend developer',2,'Sharjah','javascript, html, css, react, typescript, next.js, tailwind, accessibility','B.Sc Computer Science']];
-$('#cSample').innerHTML+=SAMPLES.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${esc(x[1])}</option>`).join('');
-$('#cSample').addEventListener('change',e=>{const x=SAMPLES[e.target.value];if(!x)return;
- const c={name:me?.role==='candidate'?me.name:x[0],role:x[1],exp:x[2],loc:x[3],skills:list(x[4]),edu:x[5],reloc:true,phone:'555-01'+(40+ +e.target.value),email:me?.role==='candidate'?me.email:x[0].toLowerCase().replace(' ','.')+'@example.com'};
- c.resume=makeResume(c);fillCand(c);if(me?.role==='candidate')$('#cName').value=me.name;e.target.value='';toast('Sample resume loaded — review and save');});
-$('#cForm').addEventListener('submit',e=>{e.preventDefault();
- const email=me?.role==='candidate'?me.email:norm($('#cEmail').value);let c=db.find(x=>x.email===email);const isNew=!c;
- if(me?.role==='candidate'&&!list($('#cSkills').value).length){toast('Add at least one skill');return}
- if(!c){c={id:'c'+Date.now(),email};db.unshift(c)}
- Object.assign(c,{name:$('#cName').value.trim(),phone:$('#cPhone').value.trim(),loc:$('#cLoc').value,role:$('#cRole').value.trim(),exp:+$('#cExp').value||0,skills:list($('#cSkills').value),edu:$('#cEdu').value.trim(),reloc:$('#cReloc').checked,lastActive:Date.now(),status:c.status==='placed'?'placed':'active'});
- c.resume=$('#cResume').value.trim()||makeResume(c);
- save();stats();renderRecent();renderMe();if(job)rank();
- toast(isNew?`Welcome ${c.name} — you are now in the talent pool`:'Profile updated — activity clock reset');
- if(me?.role!=='candidate'){$('#cForm').reset();$('#cHead').textContent='Add or update your resume'}
-});
-function fillCand(c){$('#cName').value=c.name;$('#cEmail').value=c.email;$('#cPhone').value=c.phone;$('#cLoc').value=c.loc;$('#cRole').value=c.role;$('#cExp').value=c.exp;$('#cSkills').value=c.skills.join(', ');$('#cEdu').value=c.edu;$('#cReloc').checked=c.reloc;$('#cResume').value=c.resume}
-function renderMe(){
- const box=$('#me');
- if(me?.role!=='candidate'){box.innerHTML='';$('#cEmail').readOnly=false;return}
- const c=db.find(x=>x.email===me.email);if(!c)return;
- fillCand(c);$('#cEmail').readOnly=true;$('#cHead').textContent=c.resume?'Your profile and resume':'Add your resume to get started';
- const d=days(c.lastActive),left=Math.max(0,90-d);
- box.innerHTML=c.status==='placed'?`<div class="me"><h3>Placed at ${esc(c.placedAt)}</h3><p>Congratulations. Your profile is no longer shown to recruiters.</p></div>`
- :`<div class="me"><h3>${c.resume?'Visible to recruiters':'Not visible yet'}</h3><p>${c.resume?`Last active ${d?d+' days ago':'today'}. ${left} days left before your profile is removed for inactivity.`:'Add your skills and resume, then save to join the talent pool.'}</p><div class="meter"><i style="width:${left/90*100}%"></i></div><div class="acts"><button class="g" type="button" id="still">I'm still looking</button></div></div>`;
- const b=$('#still');if(b)b.onclick=()=>{c.lastActive=Date.now();save();stats();renderMe();toast('Thanks — your 3-month clock is reset')};
+
+/* ================= state ================= */
+const NOTICE=['Immediate','15 days','30 days','60 days','90 days'];
+const PW='demo1234';
+const STAFF=[{role:'recruiter',email:'hr@kairolabs.example',name:'Rania Haddad',company:'Kairo Labs'},{role:'recruiter',email:'talent@nimbusfintech.example',name:'Vikram Menon',company:'Nimbus Fintech'},{role:'agency',email:'admin@ktalent.example',name:'KTalent Agency',company:'KTalent'}];
+const LIVE=['shortlisted','interview','offered'];
+const STEPS=['shortlisted','interview','offered','placed'];
+const SL={shortlisted:'Shortlisted',interview:'Interview',offered:'Offer sent',placed:'Placed',declined:'Offer declined',withdrawn:'No longer available',closed:'Closed'};
+const SEG=[['skill','Must-have skills',45],['exp','Experience',20],['kw','Description keywords',20],['nice','Nice-to-have skills',10],['loc','Location',5]];
+const SEGC={skill:'var(--s1)',exp:'var(--s2)',kw:'var(--s3)',nice:'var(--s4)',loc:'var(--s5)'};
+let S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cand=id=>S.db.find(c=>c.id===id);
+const jobOf=id=>S.jobs.find(j=>j.id===id);
+function emit(o){S.ev.unshift({id:uid(),at:Date.now(),...o})}
+
+const STXT={
+ shortlisted:(c,j)=>({c:`${j.co} shortlisted you for ${j.title}.`,a:`${j.co} shortlisted ${c.name} for ${j.title}.`}),
+ interview:(c,j)=>({c:`${j.co} wants to interview you for ${j.title}. The agency will contact you with a time.`,a:`${j.co} moved ${c.name} to interview for ${j.title}.`}),
+ offered:(c,j)=>({c:`${j.co} sent you an offer for ${j.title}. Accept or decline it under Applications.`,a:`${j.co} sent ${c.name} an offer for ${j.title}.`}),
+ placed:(c,j)=>({c:`You accepted the ${j.co} offer. Your profile is now hidden from recruiters.`,r:`${c.name} accepted your offer for ${j.title}.`,a:`${c.name} accepted the ${j.co} offer and is placed.`}),
+ declined:(c,j)=>({r:`${c.name} declined your offer for ${j.title}.`,a:`${c.name} declined the ${j.co} offer for ${j.title}.`}),
+ closed:(c,j)=>({c:`${j.co} is not moving forward with your application for ${j.title}.`,a:`${j.co} closed ${c.name}'s application for ${j.title}.`})
+};
+function stageEmit(st,c,j,at){const t=STXT[st](c,j);emit({cid:c.id,jid:j.id,co:j.co,...t,...(at?{at}:{})})}
+
+/* ================= scoring ================= */
+const STOP=new Set('and or the a an to of in for with on at by as is are be we you our your will from this that using use build run own take part strong required large production work across into about'.split(' '));
+function terms(text){return [...new Set((text.toLowerCase().match(/[a-z][a-z0-9.+#/-]{1,}/g)||[]).filter(w=>!STOP.has(w)&&w.length>2))]}
+function has(c,skill){if(c.skills.map(norm).includes(skill))return true;return (' '+(c.resume||'').toLowerCase()+' ').includes(skill)}
+function score(c,j,T){
+ const reqHit=j.req.filter(s=>has(c,s)),reqMiss=j.req.filter(s=>!has(c,s)),niceHit=j.nice.filter(s=>has(c,s));
+ const skill=j.req.length?reqHit.length/j.req.length:1,nice=j.nice.length?niceHit.length/j.nice.length:0;
+ const exp=j.exp?Math.min(1,c.exp/j.exp):1;
+ const rt=(c.resume||'').toLowerCase()+' '+c.skills.join(' ');
+ const kw=T.length?T.filter(t=>rt.includes(t)).length/T.length:0;
+ const loc=j.loc==='Any'||c.loc===j.loc||c.reloc||j.loc==='Remote'?1:0;
+ const parts={skill:skill*45,exp:exp*20,kw:Math.min(1,kw*2.4)*20,nice:nice*10,loc:loc*5};
+ return {c,total:Math.round(Object.values(parts).reduce((a,b)=>a+b,0)),parts,reqHit,reqMiss,niceHit};
 }
-function renderRecent(){
- const r=[...db].sort((a,b)=>b.lastActive-a.lastActive).slice(0,6);
- $('#recent').innerHTML='<div class="scroll"><table><tbody>'+r.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="note">${esc(c.role)}</span></td><td>${pill(c)}<br><span class="note">${days(c.lastActive)?days(c.lastActive)+'d ago':'today'}</span></td></tr>`).join('')+'</tbody></table></div>';
+function rankJob(j){const T=terms(j.desc+' '+j.title);return S.db.filter(c=>c.status==='active').map(c=>score(c,j,T)).sort((a,b)=>b.total-a.total||b.c.lastActive-a.c.lastActive)}
+function bar(p){return `<span class="sbar" role="img" aria-label="${SEG.map(([k,l])=>`${l} ${Math.round(p[k])}`).join(', ')}">${SEG.map(([k,l])=>`<i class="s-${k}" style="width:${p[k]}%" title="${l}: ${Math.round(p[k])}"></i>`).join('')}</span>`}
+const scoreEl=r=>`<div class="score${r.total<50?' vlo':r.total<70?' lo':''}"><b>${r.total}</b>${bar(r.parts)}</div>`;
+const legend=()=>SEG.map(([k,l,w])=>`<span><i style="background:${SEGC[k]}"></i>${l} ${w}</span>`).join('');
+
+/* ================= lifecycle ================= */
+const statusOf=c=>c.status==='active'&&days(c.lastActive)>=60?'risk':c.status;
+const pill=c=>{const s=statusOf(c);return `<span class="st st-${s}">${{active:'Active',risk:'Inactive '+days(c.lastActive)+'d',placed:'Placed',removed:'Removed',new:'No resume yet'}[s]}</span>`};
+const livePipes=cid=>S.pipe.filter(p=>p.cid===cid&&LIVE.includes(p.stage));
+function withdrawAll(c,why,except){
+ for(const p of livePipes(c.id)){if(p.id===except)continue;const j=jobOf(p.jid);p.stage='withdrawn';p.at=Date.now();
+  emit({cid:c.id,jid:j.id,co:j.co,r:`${c.name} ${why} and is no longer available for ${j.title}.`})}
+}
+function cleanup(silent){let n=0;
+ for(const c of S.db)if(c.status==='active'&&days(c.lastActive)>90){c.status='removed';c.removedAt=Date.now();n++;
+  if(!silent){withdrawAll(c,'was removed from the pool after 3 months without activity');
+   emit({cid:c.id,c:'Your profile was removed after 3 months without activity. Save your profile to rejoin the pool.'})}}
+ if(n&&!silent)emit({a:`${n} profile${n>1?'s':''} inactive for over 3 months removed from the pool.`});
+ return n}
+function placeCand(c,p,by){
+ c.status='placed';c.lastActive=Date.now();
+ if(p){const j=jobOf(p.jid);p.stage='placed';p.at=Date.now();c.placedAt=j.co;stageEmit('placed',c,j)}
+ else{c.placedAt='a client outside KTalent';emit({cid:c.id,a:`${c.name} marked as placed outside KTalent.`,c:'The agency marked you as placed. Your profile is now hidden from recruiters.'})}
+ withdrawAll(c,'accepted another offer',p&&p.id);
 }
 
-/* ---------- boot ---------- */
-const removed=cleanup();
-stats();
-fillJob(PRESETS[1]);rank();heroMock();
-renderLogin();pub('home');
-if(me)enter();
-if(removed&&me)toast(`Cleanup on open: ${removed} inactive profiles removed`);
+/* ================= seed ================= */
+function seedAll(){
+ const db=seedData();
+ const s2=seed;seed=31;
+ db.forEach((c,i)=>{c.phone='+971 50 '+String(310000+i*37).slice(0,3)+' '+String(1000+i).slice(-4);c.resume=c.resume.replace(/555-01\d+/,c.phone);c.source=rnd()<.78?'agency':'self';c.notice=pick(NOTICE);c.created=c.lastActive-Math.floor(rnd()*200)*DAY});
+ const act=db.filter(c=>c.status==='active'&&days(c.lastActive)<40);
+ [act[3],act[9],act[14]].forEach((c,i)=>{const t={...c,id:'dup'+i,email:c.email.replace('@','.work@'),source:'self',skills:c.skills.slice(0,-1),lastActive:Date.now()-(2+i)*DAY,created:Date.now()-(2+i)*DAY};t.resume=makeResume(t);db.push(t)});
+ seed=s2;
+ S={db,jobs:PRESETS.map((p,i)=>({id:'j'+(i+1),...p,req:list(p.req),nice:list(p.nice)})),pipe:[],ev:[],seen:{}};
+ cleanup(true);
+ const plan=[['j2',['offered','interview','interview','shortlisted','shortlisted','shortlisted','shortlisted']],['j1',['offered','interview','shortlisted','shortlisted','shortlisted']]];
+ const base=Date.now()-9*DAY;
+ plan.forEach(([jid,stages],pi)=>{const j=jobOf(jid);const r=rankJob(j).filter(x=>!S.pipe.some(p=>p.cid===x.c.id)&&!x.c.id.startsWith('dup'));
+  stages.forEach((st,i)=>{const c=r[i].c;const upto=STEPS.indexOf(st);let t=base+pi*36e5*5+i*36e5*3;
+   for(let k=0;k<=upto;k++){stageEmit(STEPS[k],c,j,t);if(k<upto)t+=DAY*(1.5+k)}
+   S.pipe.push({id:uid(),cid:c.id,jid,stage:st,at:t,since:base});});
+ });
+ const iv=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j2');const c=cand(iv.cid),j=jobOf('j2');
+ emit({cid:c.id,jid:'j2',co:j.co,r:`${c.name} updated their profile and resume.`,a:`${c.name} updated their profile.`,at:Date.now()-5*36e5});
+ const iv2=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j1');if(iv2){const c2=cand(iv2.cid),j1=jobOf('j1');emit({cid:c2.id,jid:'j1',co:j1.co,r:`${c2.name} confirmed they are still available.`,a:`${c2.name} checked in.`,at:Date.now()-26*36e5})}
+ S.ev.sort((a,b)=>b.at-a.at);
+ S.seen={'agency':Date.now()-2*DAY,'rec:Kairo Labs':Date.now()-3*DAY,'rec:Nimbus Fintech':Date.now()-3*DAY};
+}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.db))seedAll();
+
+/* ================= session & nav ================= */
+let me=null;try{me=JSON.parse(sessionStorage.getItem('kt-session'))}catch(e){}
+const myCand=()=>me&&me.role==='candidate'?S.db.find(c=>c.email===me.email):null;
+const myKey=()=>me.role==='agency'?'agency':me.role==='recruiter'?'rec:'+me.company:'cand:'+me.email;
+function myEvents(){const c=myCand();return S.ev.filter(e=>me.role==='agency'?e.a:me.role==='recruiter'?(e.r&&e.co===me.company):(e.c&&c&&e.cid===c.id))}
+const evText=e=>me.role==='agency'?e.a:me.role==='recruiter'?e.r:e.c;
+const unread=()=>{const s=S.seen[myKey()]||0;return myEvents().filter(e=>e.at>s).length};
+const myJobs=()=>me.role==='recruiter'?S.jobs.filter(j=>j.co===me.company):S.jobs;
+const dupPairs=()=>{const out=[],live=S.db.filter(c=>c.status!=='merged');
+ for(let i=0;i<live.length;i++)for(let k=i+1;k<live.length;k++){const a=live[i],b=live[k];if((S.nd||[]).includes(a.id+'|'+b.id))continue;const why=[];
+  if(a.email===b.email)why.push('same email');
+  if(digits(a.phone).length>=7&&digits(a.phone)===digits(b.phone))why.push('same phone');
+  if(norm(a.name)===norm(b.name)&&a.role===b.role)why.push('same name and role');
+  if(why.length)out.push({a,b,why})}
+ return out};
+
+const NAV={
+ recruiter:[['shortlist','Shortlist'],['pipeline','Pipeline'],['updates','Updates']],
+ agency:[['pool','Talent pool'],['bulk','Bulk upload'],['dups','Duplicates'],['shortlist','Client roles'],['pipeline','Pipeline'],['updates','Activity']],
+ candidate:[['profile','My profile'],['apps','Applications'],['updates','Updates']]};
+const TITLES={shortlist:['Shortlist','Describe the role and every active candidate is ranked by ATS score.'],pipeline:['Pipeline','Move shortlisted people to interview and offer. Candidates and the agency are told at each step.'],updates:['Updates','Changes from candidates, recruiters and the agency.'],pool:['Talent pool','Every candidate the agency holds, with status and source.'],bulk:['Bulk upload','Add many resumes at once. Profiles that already exist are updated, not copied.'],dups:['Duplicates','Profiles that look like the same person.'],profile:['My profile','Keep it current. Each save tells recruiters who are considering you.'],apps:['Applications','Where you stand with each company.']};
+let view=null;
+function navCounts(){const u=unread();const n={updates:u};
+ if(me.role==='agency')n.dups=dupPairs().length;
+ if(me.role==='candidate'){n.apps=S.pipe.filter(p=>p.cid===myCand()?.id&&p.stage==='offered').length}
+ return n}
+function renderNav(){const n=navCounts();
+ $('#nav').innerHTML=NAV[me.role].map(([k,l])=>`<button type="button" data-nav="${k}" ${view===k?'aria-current="page"':''}><span>${l}</span>${n[k]?`<span class="cnt${k==='updates'||k==='apps'?' hot':''}">${n[k]}</span>`:''}</button>`).join('');
+ const u=n.updates;$('#bellN').hidden=!u;$('#bellN').textContent=u>99?'99+':u;$('#bell').setAttribute('aria-label',u?`Updates, ${u} unread`:'Updates');
+}
+function go(v){const ok=NAV[me.role].map(x=>x[0]);if(!ok.includes(v))v=ok[0];view=v;setHash('#'+v);
+ $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ let [t,sub]=TITLES[v];
+ if(me.role==='agency'&&v==='shortlist'){t='Client roles';sub='Rank the pool for any client role and see who is in each pipeline.'}
+ if(me.role==='agency'&&v==='updates'){t='Activity';sub='Everything that happened across candidates and clients.'}
+ $('#pTitle').textContent=t;$('#pSub').textContent=sub;
+ ({shortlist:renderShortlist,pipeline:renderBoard,updates:renderFeed,pool:renderPool,bulk:renderStaged,dups:renderDups,profile:renderProfile,apps:renderApps})[v]();
+ renderNav();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const n=e.target.closest('[data-nav]');if(n&&me){go(n.dataset.nav);return}
+ if(e.target.closest('[data-nav-first]')&&me){go(NAV[me.role][0][0]);return}
+ const l=e.target.closest('[data-login]');if(l&&!me){pub('login',l.dataset.login,l.dataset.mode);return}
+ if(e.target.closest('[data-home]')){pub('home');return}
+ const g=e.target.closest('[data-go]');if(g&&!me){const t=$('#s-'+g.dataset.go);t&&t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ const o=e.target.closest('[data-open]');if(o&&me){openCand(o.dataset.open,o.dataset.jid)}
+});
+$('#bell').addEventListener('click',()=>go('updates'));
+$('#out').addEventListener('click',logout);
+window.addEventListener('hashchange',()=>{if(me){const h=location.hash.slice(1);if(h&&h!==view)go(h)}});
+
+/* ================= public & login ================= */
+function pub(v,role,mode){document.body.dataset.pub=v;
+ if(v==='login'){lRole=role||lRole;lMode=mode||'in';renderLogin();window.scrollTo(0,0);setTimeout(()=>$('#lEmail').focus(),50)}else window.scrollTo(0,0)}
+function renderSite(){const j=jobOf('j2');const r=rankJob(j).slice(0,5);
+ $('#mTitle').textContent=`${j.title}, ${j.n} openings`;
+ $('#mRows').innerHTML=r.map((x,i)=>`<div class="mrow"><span class="rk">${i+1}</span><div><b>${esc(x.c.name)}</b><small>${x.c.exp} yrs, ${esc(x.c.loc)}, ${x.reqHit.length} of ${j.req.length} must-haves</small></div>${scoreEl(x)}</div>`).join('');
+ $('#mLeg').innerHTML=legend();
+ const ex=[['Kairo Labs sent Asha Varghese an offer for AI/ML engineer.','Agency','2 min ago',1],['Omar Saleh updated his resume. Nimbus Fintech has him at interview.','Recruiter','1 h ago',1],['Layla Khalil accepted another offer and is no longer available for Frontend developer.','Recruiter','yesterday',0],['Your profile has been inactive for 62 days. Check in to stay listed.','Candidate','3 d ago',0]];
+ $('#demoFeed').innerHTML=ex.map(([t,k,w,n])=>`<li class="${n?'new':''}"><span class="u"></span><div><p>${t}</p><div class="k">Seen by: ${k}</div></div><time>${w}</time></li>`).join('');
+}
+let lRole='recruiter',lMode='in';
+const demoCand=()=>{const p=S.pipe.find(p=>p.stage==='offered'&&p.jid==='j2');const c=p&&cand(p.cid);return c&&c.status==='active'?c:S.db.find(c=>c.status==='active'&&days(c.lastActive)<30)};
+function renderLogin(){
+ $$('#lRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===lRole));
+ const reg=lMode==='up';
+ $('#lTitle').textContent=reg?'Create your candidate account':'Sign in';
+ $('#lHead').textContent=reg?'Join the talent pool.':{candidate:'Follow every application.',recruiter:'Find the right people, fast.',agency:'Run the whole pool.'}[lRole];
+ $('#lSub').textContent=reg?'If the agency already uploaded your resume, use the same email and you will take over that profile.':{candidate:'See where you stand with each company, answer offers and keep your profile active.',recruiter:'Describe a role, get a ranked shortlist and hear the moment a candidate changes.',agency:'Upload resumes in bulk, merge duplicates, mark placements and see every update.'}[lRole];
+ $('#lNameRow').hidden=!reg;$('#lBtn').textContent=reg?'Create account':'Sign in';$('#lRole').hidden=reg;
+ $('#lPass').autocomplete=reg?'new-password':'current-password';
+ $('#lSwitch').innerHTML=lRole!=='candidate'?'':reg?'Already have an account? <button class="link" type="button" data-m="in">Sign in</button>':'New here? <button class="link" type="button" data-m="up">Create a candidate account</button>';
+ const d=demoCand();
+ const acc=lRole==='candidate'?(d?[{email:d.email,name:d.name,sub:'Candidate with an offer waiting'}]:[]):STAFF.filter(x=>x.role===lRole).map(x=>({...x,sub:x.role==='agency'?'Agency admin':'Recruiter, '+x.company}));
+ $('#lDemo').innerHTML=reg?'':acc.map(a=>`<button class="demo-acc" type="button" data-e="${esc(a.email)}"><span><b>${esc(a.name)}</b><small>${esc(a.sub)}, ${esc(a.email)}</small></span><span class="go">Sign in</span></button>`).join('');
+ $('.demo').hidden=reg;$('#lErr').textContent='';
+}
+$('#lRole').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){lRole=b.dataset.r;lMode='in';renderLogin()}});
+$('#lSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;renderLogin()}});
+$('#lDemo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){$('#lEmail').value=b.dataset.e;$('#lPass').value=PW;$('#lForm').requestSubmit()}});
+$('#lForm').addEventListener('submit',e=>{e.preventDefault();
+ const email=norm($('#lEmail').value),pw=$('#lPass').value,err=m=>$('#lErr').textContent=m;
+ if(!email||!pw)return err('Enter your email and password.');
+ if(lMode==='up'){
+  const name=$('#lName').value.trim();if(!name)return err('Enter your full name.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err('Enter a valid email address.');
+  if(pw.length<8)return err('Use at least 8 characters for the password.');
+  const ex=S.db.find(c=>c.email===email&&c.status!=='merged');
+  if(ex&&(ex.pw||ex.source==='self'))return err('That email already has an account. Sign in instead.');
+  if(ex){ex.pw=pw;ex.claimed=Date.now();ex.lastActive=Date.now();if(ex.status==='removed')ex.status='active';
+   emit({cid:ex.id,a:`${ex.name} signed up and took over the profile the agency uploaded.`,c:'Welcome. The agency had already added your resume, so your profile is ready. Check it is up to date.'});
+   save();return login({role:'candidate',email,name:ex.name},'claimed')}
+  const c={id:'c'+Date.now(),email,name,phone:'',loc:CITIES[0],reloc:false,role:'',exp:0,skills:[],edu:'',notice:'30 days',lastActive:Date.now(),created:Date.now(),status:'new',resume:'',pw,source:'self'};
+  S.db.unshift(c);emit({cid:c.id,a:`${name} created a candidate account.`});save();return login({role:'candidate',email,name},'new')}
+ if(lRole==='candidate'){const c=S.db.find(x=>x.email===email&&x.status!=='merged');
+  if(!c||(c.pw||PW)!==pw)return err('That email and password do not match a candidate account.');
+  return login({role:'candidate',email,name:c.name})}
+ const u=STAFF.find(x=>x.email===email&&x.role===lRole);
+ if(!u||pw!==PW)return err(`That email and password do not match a ${lRole} account.`);
+ login(u);
+});
+function login(u,how){me=u;try{sessionStorage.setItem('kt-session',JSON.stringify(u))}catch(e){}$('#lPass').value='';$('#lEmail').value='';enter(true);
+ if(how==='new')toast('Account created. Add your resume to join the talent pool.');if(how==='claimed')toast('Your existing profile is now linked to this account.')}
+function logout(){me=null;view=null;try{sessionStorage.removeItem('kt-session')}catch(e){}document.body.removeAttribute('data-auth');setHash(location.pathname);if($('#drawer').open)$('#drawer').close();renderSite();pub('home')}
+function enter(fresh){
+ document.body.dataset.auth=me.role;
+ $('#meSide').innerHTML=`<b>${esc(me.name)}</b><span>${{candidate:'Candidate',recruiter:'Recruiter, '+esc(me.company),agency:'Agency admin'}[me.role]}</span>`;
+ if(me.role!=='candidate')curJob=myJobs()[0]?.id||null;
+ const h=location.hash.slice(1);go(fresh?NAV[me.role][0][0]:h);
+}
+
+/* ================= shortlist ================= */
+let curJob=null,ranked=[],showAll=false,minScore=0;
+function jobOpts(sel){return myJobs().map(j=>`<option value="${j.id}" ${j.id===sel?'selected':''}>${esc(j.title)}${me.role==='agency'?' at '+esc(j.co):''}</option>`).join('')}
+function fillJob(j){$('#jCo').value=j.co;$('#jTitle').value=j.title;$('#jN').value=j.n;$('#jReq').value=j.req.join(', ');$('#jNice').value=j.nice.join(', ');$('#jExp').value=j.exp;$('#jLoc').value=j.loc;$('#jDesc').value=j.desc;$('#jCo').readOnly=me.role==='recruiter'}
+function renderShortlist(){
+ $('#jLoc').innerHTML=['Any',...CITIES].map(c=>`<option>${c}</option>`).join('');
+ const jobs=myJobs();if(!jobOf(curJob)||!jobs.some(j=>j.id===curJob))curJob=jobs[0]?.id||null;
+ $('#jobSel').innerHTML=jobOpts(curJob)||'<option>No roles yet</option>';
+ const j=jobOf(curJob);
+ if(j){fillJob(j);ranked=rankJob(j)}else{fillJob({co:me.company||'',title:'',n:10,req:[],nice:[],exp:0,loc:'Any',desc:''});ranked=[]}
+ renderResults();
+}
+function renderResults(){const j=jobOf(curJob);
+ if(!j){$('#results').innerHTML='<div class="panel empty"><b>No open roles yet</b>Fill in the role brief and press Save and rank.</div>';return}
+ const n=j.n,strong=ranked.filter(r=>r.total>=70).length,gap=Math.max(0,n-strong);
+ const pin=new Map(S.pipe.filter(p=>p.jid===j.id).map(p=>[p.cid,p]));
+ let list=ranked.filter(r=>r.total>=minScore);const shown=showAll?list:list.slice(0,n);
+ $('#results').innerHTML=`
+  <h2 class="headline">${strong} strong match${strong===1?'':'es'} for ${n} ${esc(j.title)} opening${n===1?'':'s'} at ${esc(j.co)}</h2>
+  <p class="facts"><b class="n">${ranked.length}</b> active candidates scored. <b class="n">${pin.size}</b> already in your pipeline. Top score <b class="n">${ranked[0]?.total??0}</b>.</p>
+  ${gap?`<div class="gap">${gap} of ${n} openings have no candidate at 70 or above. Ask the agency to source more, or relax the must-have skills.</div>`:''}
+  <div class="res-tools">
+   <select class="in" id="minS" style="width:auto" aria-label="Minimum score"><option value="0">All scores</option><option value="50" ${minScore==50?'selected':''}>50 and above</option><option value="70" ${minScore==70?'selected':''}>70 and above</option></select>
+   <button class="btn quiet sm" type="button" id="toggleAll">${showAll?`Show top ${n} only`:`Show all ${list.length}`}</button>
+   <button class="btn quiet sm" type="button" id="addTop">Shortlist top 10 not yet added</button>
+   <button class="btn quiet sm" type="button" id="copyCsv">Copy as CSV</button>
+   <div class="legend">${legend()}</div>
+  </div>
+  ${shown.length?`<ol class="rows">${shown.map((r,i)=>row(r,i,pin.get(r.c.id),j)+(showAll&&i===n-1&&list.length>n?`<li class="cut">Shortlist cutoff: ${n} openings</li>`:'')).join('')}</ol>`:'<div class="panel empty"><b>No one at this score yet</b>Lower the minimum score to see more people.</div>'}`;
+}
+function row(r,i,p,j){const c=r.c,d=days(c.lastActive);
+ return `<li class="row" data-open="${esc(c.id)}" data-jid="${esc(j.id)}" tabindex="0">
+  <span class="rk">${i+1}</span>
+  <div class="who"><b>${esc(c.name)}</b><small>${c.exp} yrs, ${esc(c.loc)}${c.reloc?', will relocate':''}, joins ${esc((c.notice||'30 days').toLowerCase())}</small>${d>=60?`<div class="fresh">Last active ${d} days ago</div>`:''}</div>
+  <div class="chips">${r.reqHit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}${r.niceHit.slice(0,3).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+  ${scoreEl(r)}
+  <div class="act">${p?`<span class="st st-${p.stage}">${SL[p.stage]}</span>`:`<button class="btn quiet sm" type="button" data-sl="${esc(c.id)}">Shortlist</button>`}</div>
+ </li>`}
+$('#results').addEventListener('click',e=>{
+ const s=e.target.closest('[data-sl]');if(s){e.stopPropagation();addPipe(s.dataset.sl,curJob);renderResults();return}
+ if(e.target.id==='toggleAll'){showAll=!showAll;renderResults()}
+ if(e.target.id==='addTop'){const j=jobOf(curJob);let k=0;for(const r of ranked){if(k>=10)break;if(!S.pipe.some(p=>p.cid===r.c.id&&p.jid===j.id)){addPipe(r.c.id,j.id,true);k++}}save();renderResults();renderNav();toast(k?`${k} candidates shortlisted. They have been told.`:'Everyone in the top ranks is already in the pipeline.')}
+ if(e.target.id==='copyCsv'){const j=jobOf(curJob);
+  const rows=[['Rank','Name','Email','Phone','Experience','City','Available','ATS score','Missing skills','Stage']].concat(ranked.slice(0,j.n).map((r,i)=>[i+1,r.c.name,r.c.email,r.c.phone,r.c.exp,r.c.loc,r.c.notice,r.total,r.reqMiss.join('; '),SL[S.pipe.find(p=>p.cid===r.c.id&&p.jid===j.id)?.stage]||'']));
+  navigator.clipboard.writeText(rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n')).then(()=>toast('Shortlist copied. Paste it into a spreadsheet.'),()=>toast('The browser blocked copying. Try again from a normal tab.'))}
+});
+$('#results').addEventListener('change',e=>{if(e.target.id==='minS'){minScore=+e.target.value;renderResults()}});
+$('#results').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.key==='Enter')openCand(r.dataset.open,r.dataset.jid)});
+$('#jobSel').addEventListener('change',e=>{curJob=e.target.value;showAll=false;renderShortlist()});
+$('#newJob').addEventListener('click',()=>{curJob='__new';$('#jobSel').innerHTML=jobOpts()+'<option selected>New role (unsaved)</option>';fillJob({co:me.role==='recruiter'?me.company:'',title:'',n:10,req:[],nice:[],exp:0,loc:'Any',desc:''});$('#jCo').readOnly=me.role==='recruiter';$('#results').innerHTML='<div class="panel empty"><b>Describe the new role</b>Add the title, must-have skills and description, then press Save and rank.</div>';$('#jTitle').focus()});
+$('#jobForm').addEventListener('submit',e=>{e.preventDefault();
+ const d={co:$('#jCo').value.trim(),title:$('#jTitle').value.trim(),n:Math.max(1,+$('#jN').value||10),req:list($('#jReq').value),nice:list($('#jNice').value),exp:+$('#jExp').value||0,loc:$('#jLoc').value,desc:$('#jDesc').value.trim()};
+ if(!d.co||!d.title){toast('Add a company and a job title first.');return}
+ let j=jobOf(curJob);if(!j){j={id:'j'+Date.now()};S.jobs.push(j);emit({jid:j.id,co:d.co,a:`${d.co} opened a new role: ${d.title}, ${d.n} people.`})}
+ Object.assign(j,d);curJob=j.id;showAll=false;save();renderShortlist();toast('Role saved and candidates ranked.');
+});
+function addPipe(cid,jid,quiet){const c=cand(cid),j=jobOf(jid);if(!c||!j)return;
+ S.pipe.push({id:uid(),cid,jid,stage:'shortlisted',at:Date.now(),since:Date.now()});stageEmit('shortlisted',c,j);
+ if(!quiet){save();renderNav();toast(`${c.name} shortlisted. They and the agency have been told.`)}}
+
+/* ================= pipeline ================= */
+function renderBoard(){
+ const jobs=myJobs();if(!jobs.some(j=>j.id===curJob))curJob=jobs[0]?.id;
+ $('#plJob').innerHTML=jobOpts(curJob);const j=jobOf(curJob);
+ if(!j){$('#board').innerHTML='<div class="panel empty"><b>No roles yet</b>Create a role under Shortlist first.</div>';$('#closed').innerHTML='';return}
+ const ps=S.pipe.filter(p=>p.jid===j.id);
+ $('#plNote').textContent=`${ps.filter(p=>p.stage==='placed').length} of ${j.n} hired`;
+ const next={shortlisted:['interview','Move to interview'],interview:['offered','Send offer']};
+ $('#board').innerHTML=STEPS.map(st=>{const it=ps.filter(p=>p.stage===st).sort((a,b)=>b.at-a.at);
+  return `<div class="col"><h3>${SL[st]}<span>${it.length}</span></h3>${it.map(p=>{const c=cand(p.cid);if(!c)return'';const r=score(c,j,terms(j.desc+' '+j.title));
+   return `<div class="tile"><b data-open="${esc(c.id)}" data-jid="${esc(j.id)}" role="button" tabindex="0">${esc(c.name)}</b><small>Score ${r.total}, ${st==='placed'?'hired':'in stage'} ${days(p.at)?days(p.at)+' days':'today'}${c.lastActive>p.at&&st!=='placed'?', profile updated':''}</small>
+   <div class="acts">${next[st]?`<button class="btn primary sm" type="button" data-mv="${p.id}" data-to="${next[st][0]}">${next[st][1]}</button>`:''}${st==='offered'?'<span class="hint">Waiting for the candidate</span>':''}${st!=='placed'?`<button class="btn quiet sm" type="button" data-mv="${p.id}" data-to="closed">Close</button>`:''}</div></div>`}).join('')||'<p class="hint" style="padding:4px">No one here yet.</p>'}</div>`}).join('');
+ const cl=ps.filter(p=>!STEPS.includes(p.stage));
+ $('#closed').innerHTML=cl.length?`<div class="panel"><div class="panel-h"><h2>Closed and unavailable</h2></div><table class="tbl"><tbody>${cl.map(p=>{const c=cand(p.cid);return c?`<tr class="clk" data-open="${esc(c.id)}" data-jid="${esc(j.id)}"><td><b>${esc(c.name)}</b></td><td><span class="st st-${p.stage==='closed'?'withdrawn':p.stage}">${SL[p.stage]}</span></td><td>${fmt(p.at)}</td></tr>`:''}).join('')}</tbody></table></div>`:'';
+}
+$('#plJob').addEventListener('change',e=>{curJob=e.target.value;renderBoard()});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)move(b.dataset.mv,b.dataset.to)});
+$('#board').addEventListener('keydown',e=>{const b=e.target.closest('[data-open]');if(b&&e.key==='Enter')openCand(b.dataset.open,b.dataset.jid)});
+function move(pid,to){const p=S.pipe.find(x=>x.id===pid);if(!p)return;const c=cand(p.cid),j=jobOf(p.jid);
+ p.stage=to;p.at=Date.now();stageEmit(to,c,j);save();
+ toast(to==='closed'?`${c.name}'s application closed. They have been told.`:to==='offered'?`Offer sent to ${c.name}. They and the agency have been told.`:`${c.name} moved to interview. They and the agency have been told.`);
+ refresh()}
+function refresh(){if(view)go(view);if($('#drawer').open&&dwCid)openCand(dwCid,dwJid,true)}
+
+/* ================= feed ================= */
+function feedItems(list,seenAt,max){return list.slice(0,max).map(e=>{const c=e.cid&&cand(e.cid);return `<li class="${e.at>seenAt?'new':''}"><span class="u"></span><div><p>${esc(evText(e))}</p>${me.role!=='candidate'&&c?`<div class="k"><button class="link" type="button" data-open="${esc(c.id)}" ${e.jid?`data-jid="${esc(e.jid)}"`:''}>Open ${esc(c.name)}</button></div>`:''}</div><time datetime="${new Date(e.at).toISOString()}">${rel(e.at)}</time></li>`}).join('')}
+function renderFeed(){const l=myEvents(),s=S.seen[myKey()]||0;
+ $('#feedH').textContent=me.role==='agency'?'All activity':'Updates for you';
+ $('#feed').innerHTML=l.length?feedItems(l,s,200):'<li style="display:block" class="empty"><b>No updates yet</b>When something changes, it shows up here.</li>';
+ S.seen[myKey()]=Date.now();save();setTimeout(renderNav,0);
+}
+$('#markRead').addEventListener('click',()=>{S.seen[myKey()]=Date.now();save();$$('#feed li.new').forEach(l=>l.classList.remove('new'));renderNav()});
+
+/* ================= pool ================= */
+let poolF='all',poolN=50;
+function renderPool(){
+ const cnt=k=>S.db.filter(c=>c.status!=='merged'&&(k==='all'||statusOf(c)===k)).length;
+ $('#poolSum').innerHTML=[['all','All profiles'],['active','Active'],['risk','Inactive 60+ days'],['placed','Placed'],['removed','Removed']].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${poolF===k}"><b>${cnt(k)}</b><span>${l}</span></button>`).join('');
+ if(!$('#fRole').options.length)$('#fRole').innerHTML='<option value="">Any role</option>'+Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('');
+ const q=norm($('#q').value),fr=$('#fRole').value,fs=$('#fSrc').value;
+ const rows=S.db.filter(c=>c.status!=='merged'&&(poolF==='all'||statusOf(c)===poolF)&&(!fr||c.role===fr)&&(!fs||c.source===fs)&&(!q||(c.name+' '+c.role+' '+c.skills.join(' ')+' '+c.loc+' '+c.email).toLowerCase().includes(q))).sort((a,b)=>b.lastActive-a.lastActive);
+ $('#poolT tbody').innerHTML=rows.slice(0,poolN).map(c=>`<tr class="clk" data-open="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b><small>${esc(c.email)}</small></td><td>${esc(c.role||'Not set')}</td><td class="hide-m num">${c.exp} yrs</td><td class="hide-m">${esc(c.loc)}</td><td class="hide-m src">${c.source==='self'?'Self-registered':'Agency upload'}${c.claimed?', claimed':''}</td><td>${days(c.lastActive)?days(c.lastActive)+' days ago':'Today'}<small>${fmt(c.lastActive)}</small></td><td>${c.status==='new'?'<span class="st st-shortlisted">No resume yet</span>':pill(c)}${c.status==='placed'?`<small>${esc(c.placedAt)}</small>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty"><b>No candidates match</b>Clear the search or pick another filter.</td></tr>';
+ $('#poolNote').textContent=`Showing ${Math.min(poolN,rows.length)} of ${rows.length}`;$('#more').hidden=rows.length<=poolN;
+}
+$('#poolSum').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){poolF=b.dataset.f;poolN=50;renderPool()}});
+['#q','#fRole','#fSrc'].forEach(s=>$(s).addEventListener('input',()=>{poolN=50;renderPool()}));
+$('#more').addEventListener('click',()=>{poolN+=50;renderPool()});
+$('#poolT').addEventListener('keydown',e=>{const r=e.target.closest('[data-open]');if(r&&e.key==='Enter')openCand(r.dataset.open)});
+$('#cleanup').addEventListener('click',()=>{const n=cleanup();save();renderPool();renderNav();toast(n?`${n} profiles inactive for over 3 months removed. Recruiters with them in a pipeline were told.`:'No one is past 3 months without activity.')});
+$('#reset').addEventListener('click',()=>{seedAll();save();curJob=null;go('pool');toast('Demo data reset.')});
+
+/* ================= duplicates ================= */
+function renderDups(){const ps=dupPairs();
+ $('#dupList').innerHTML=ps.length?ps.map((d,i)=>{const side=(c,o)=>`<div><b style="font-size:16px">${esc(c.name)}</b> ${pill(c)}<dl><dt>Source</dt><dd>${c.source==='self'?'Self-registered':'Agency upload'}${c.pw||c.source==='self'?', has an account':''}</dd><dt>Email</dt><dd class="${c.email===o.email?'same':''}">${esc(c.email)}</dd><dt>Phone</dt><dd class="${digits(c.phone)===digits(o.phone)?'same':''}">${esc(c.phone||'None')}</dd><dt>Role</dt><dd>${esc(c.role)}, ${c.exp} yrs</dd><dt>Skills</dt><dd>${c.skills.length}</dd><dt>Applications</dt><dd>${S.pipe.filter(p=>p.cid===c.id).length}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)}</dd></dl><button class="link" type="button" data-open="${esc(c.id)}" style="margin-top:10px">View resume</button></div>`;
+  return `<div class="pair"><div class="why">Possible duplicate: ${d.why.join(', ')}</div>${side(d.a,d.b)}${side(d.b,d.a)}<div class="go"><button class="btn primary sm" type="button" data-merge="${i}">Merge</button><button class="btn quiet sm" type="button" data-keep="${i}">Not the same person</button></div></div>`}).join('')
+ :'<div class="panel empty"><b>No duplicates found</b>Profiles are checked by email, phone, and name with role.</div>';
+}
+$('#dupList').addEventListener('click',e=>{const ps=dupPairs();
+ const m=e.target.closest('[data-merge]');if(m){const {a,b}=ps[m.dataset.merge];merge(a,b);return}
+ const k=e.target.closest('[data-keep]');if(k){const {a,b}=ps[k.dataset.keep];(S.nd=S.nd||[]).push(a.id+'|'+b.id);save();renderDups();renderNav();toast('Kept as two separate people.')}
+});
+function merge(a,b){
+ const keep=(b.pw||b.source==='self')&&!(a.pw||a.source==='self')?b:(a.pw||a.source==='self')?a:(a.lastActive>=b.lastActive?a:b);const drop=keep===a?b:a;
+ const newer=a.lastActive>=b.lastActive?a:b;
+ keep.skills=[...new Set([...keep.skills,...drop.skills])];keep.exp=Math.max(a.exp,b.exp);keep.resume=newer.resume;keep.lastActive=Math.max(a.lastActive,b.lastActive);keep.phone=keep.phone||drop.phone;
+ if(keep.status==='removed'&&drop.status==='active')keep.status='active';
+ S.pipe.forEach(p=>{if(p.cid===drop.id)p.cid=keep.id});S.ev.forEach(e=>{if(e.cid===drop.id)e.cid=keep.id});
+ drop.status='merged';drop.mergedInto=keep.id;
+ emit({cid:keep.id,a:`Merged two profiles for ${keep.name}. Kept ${keep.email}.`,c:'The agency merged a second copy of your profile into this one. Check your details are right.'});
+ save();renderDups();renderNav();toast(`Merged into ${keep.email}. Applications and history moved across.`)}
+
+/* ================= bulk upload ================= */
+const VOCAB=[...new Set(Object.values(ROLES).flatMap(r=>[...r.core,...r.extra]))];
+function parseResume(text,file){
+ const t=text.replace(/\r/g,''),lo=t.toLowerCase(),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
+ const email=(t.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'',phone=(t.match(/(\+?\d[\d\s-]{6,}\d)/)||[])[1]||'';
+ let name=(lines[0]||file).replace(/[^\p{L} .'-]/gu,'').trim().toLowerCase().replace(/\b\p{L}/gu,m=>m.toUpperCase());
+ const skills=VOCAB.filter(k=>new RegExp('(^|[^a-z])'+k.replace(/[.+/]/g,'\\$&')+'([^a-z]|$)').test(lo));
+ const exp=+((lo.match(/(\d{1,2})\+?\s*(?:years|yrs)/)||[])[1]||0),loc=CITIES.find(c=>lo.includes(c.toLowerCase()))||'Remote';
+ let role='',best=-1;for(const [r,v] of Object.entries(ROLES)){const sc=v.core.filter(k=>skills.includes(k)).length*2+v.extra.filter(k=>skills.includes(k)).length+(lo.includes(r.toLowerCase())?4:0);if(sc>best){best=sc;role=r}}
+ const edu=lines.find(l=>/b\.?tech|b\.?e\.|m\.?tech|b\.?sc|m\.?sc|mca|bca|b\.com|mba/i.test(l))||'';
+ return {name,email:norm(email),phone,skills,exp,loc,role,edu,reloc:/relocat|remote/.test(lo),resume:t.trim(),file};
+}
+let staged=[];
+const findMatch=x=>S.db.find(c=>c.status!=='merged'&&((x.email&&c.email===x.email)||(digits(x.phone).length>=7&&digits(c.phone)===digits(x.phone))));
+function renderStaged(){
+ staged.forEach(x=>{if(x.act===undefined){x.match=findMatch(x);const dupIn=staged.filter(y=>y!==x&&y.email&&y.email===x.email&&y.act!=='skip'&&y.act!==undefined).length;x.act=!x.email?'skip':dupIn?'skip':x.match?'update':'new'}});
+ const n={new:0,update:0,skip:0};staged.forEach(x=>n[x.act]++);
+ $('#bOut').innerHTML=staged.length?`<div class="panel"><div class="panel-h"><h2>${staged.length} resumes read</h2><span class="hint">${n.new} new, ${n.update} update existing profiles, ${n.skip} skipped</span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn quiet sm" type="button" id="bClear">Clear</button><button class="btn primary sm" type="button" id="bAdd" ${n.new+n.update?'':'disabled'}>Add ${n.new} and update ${n.update}</button></span></div>
+  <div class="scroll" style="max-height:60vh"><table class="tbl"><thead><tr><th>Candidate</th><th>Suggested role</th><th class="hide-m">Exp.</th><th class="hide-m">Skills found</th><th>What happens</th></tr></thead><tbody>${staged.map((x,i)=>[x,i]).sort((a,b)=>!!b[0].match-!!a[0].match).map(([x,i])=>`<tr><td><b>${esc(x.name)}</b><small>${esc(x.email||'No email found')}</small>${x.match?`<div class="match">Already in the pool as ${esc(x.match.name)} (${x.match.source==='self'?'self-registered':'agency upload'})</div>`:''}</td><td>${esc(x.role)}</td><td class="hide-m num">${x.exp}</td><td class="hide-m num">${x.skills.length}</td><td><select class="act-sel" data-i="${i}" aria-label="Action for ${esc(x.name)}">${x.match?'<option value="update">Update existing profile</option>':`<option value="new" ${x.email?'':'disabled'}>Add as new</option>`}<option value="skip">Skip</option></select></td></tr>`).join('')}</tbody></table></div></div>`
+ :'<div class="panel empty"><b>Nothing staged yet</b>Drop resume files above, paste one, or load the sample set to see how matching works.</div>';
+ $$('#bOut select[data-i]').forEach(s=>s.value=staged[s.dataset.i].act);
+}
+function readFiles(files){const fs=[...files].filter(f=>f.size<300000).slice(0,500);
+ Promise.all(fs.map(f=>f.text().then(t=>parseResume(t,f.name)))).then(r=>{staged=staged.concat(r);renderStaged();toast(`${r.length} files read. Check the list, then add them.`)})}
+$('#bFiles').addEventListener('change',e=>{readFiles(e.target.files);e.target.value=''});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
+$('#bReadPaste').addEventListener('click',()=>{const t=$('#bPaste').value.trim();if(!t){toast('Paste a resume first.');return}staged.push(parseResume(t,'pasted'));$('#bPaste').value='';renderStaged()});
+$('#bSample').addEventListener('click',()=>{
+ const sd=seed;seed=99+staged.length;const rn=Object.keys(ROLES);const out=[];
+ for(let k=0;k<22;k++){const r=pick(rn),R2=ROLES[r];const c={name:pick(FIRST)+' '+pick(LAST),role:r,exp:Math.floor(rnd()*9),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.4,skills:[...sample(R2.core,Math.max(2,Math.round(R2.core.length*(.5+rnd()*.5)))),...sample(R2.extra,1+Math.floor(rnd()*4))],edu:pick(EDU)};
+  c.email=c.name.toLowerCase().replace(' ','.')+(k+staged.length)+'@example.com';c.phone='555-02'+String(10+k);out.push(parseResume(makeResume(c),c.name+'.txt'))}
+ S.db.filter(c=>c.status==='active').slice(20,23).forEach(c=>{const x={...c,skills:[...c.skills,'docker']};out.push(parseResume(makeResume(x),c.name+'.txt'))});
+ seed=sd;staged=staged.concat(out);renderStaged();toast('25 sample resumes read. 3 match people already in the pool.')});
+$('#bOut').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!==undefined){staged[i].act=e.target.value;renderStaged()}});
+$('#bOut').addEventListener('click',e=>{
+ if(e.target.id==='bClear'){staged=[];renderStaged()}
+ if(e.target.id==='bAdd'){let a=0,u=0;
+  for(const x of staged){
+   if(x.act==='new'&&!findMatch(x)){S.db.unshift({id:'c'+Date.now()+'-'+a,name:x.name,email:x.email,phone:x.phone,loc:x.loc,reloc:x.reloc,role:x.role,exp:x.exp,skills:x.skills,edu:x.edu,notice:'30 days',lastActive:Date.now(),created:Date.now(),status:'active',resume:x.resume,source:'agency'});a++}
+   if(x.act==='update'&&x.match){const c=x.match;c.resume=x.resume;c.skills=[...new Set([...c.skills,...x.skills])];c.exp=Math.max(c.exp,x.exp);c.lastActive=Date.now();if(c.status==='removed')c.status='active';u++;
+    emit({cid:c.id,c:'The agency added a newer copy of your resume to your profile.'});
+    for(const p of livePipes(c.id)){const j=jobOf(p.jid);emit({cid:c.id,jid:j.id,co:j.co,r:`${c.name}'s resume was updated by the agency.`})}}
+  }
+  if(a||u)emit({a:`Bulk upload: ${a} new profile${a===1?'':'s'} added, ${u} updated.`});
+  staged=[];save();renderStaged();renderNav();toast(`${a} added and ${u} updated in the talent pool.`)}
+});
+
+/* ================= drawer ================= */
+let dwCid=null,dwJid=null;
+function openCand(id,jid,keep){const c=cand(id);if(!c)return;dwCid=id;dwJid=jid||null;
+ const j=jid&&jobOf(jid),r=j?score(c,j,terms(j.desc+' '+j.title)):null;
+ const ps=S.pipe.filter(p=>p.cid===c.id).filter(p=>me.role==='agency'||jobOf(p.jid)?.co===me.company);
+ const pj=j&&S.pipe.find(p=>p.cid===c.id&&p.jid===j.id);
+ const hist=S.ev.filter(e=>e.cid===c.id&&(me.role==='agency'?e.a:e.r&&e.co===me.company)).slice(0,8);
+ let acts='';
+ if(me.role==='recruiter'||me.role==='agency'){
+  if(j&&!pj&&c.status==='active')acts+=`<button class="btn primary" type="button" data-d="sl">Shortlist for ${esc(j.title)}</button>`;
+  if(pj&&pj.stage==='shortlisted')acts+=`<button class="btn primary" type="button" data-d="mv" data-to="interview">Move to interview</button>`;
+  if(pj&&pj.stage==='interview')acts+=`<button class="btn primary" type="button" data-d="mv" data-to="offered">Send offer</button>`;
+  if(pj&&LIVE.includes(pj.stage))acts+=`<button class="btn quiet" type="button" data-d="mv" data-to="closed">Close application</button>`;
+ }
+ if(me.role==='agency'){
+  if(c.status==='active')acts+=`<button class="btn quiet" type="button" data-d="place">Mark placed</button>`;
+  if(c.status!=='active'&&c.status!=='new')acts+=`<button class="btn quiet" type="button" data-d="restore">${c.status==='placed'?'Return to pool':'Restore to pool'}</button>`;
+  else acts+=`<button class="btn quiet" type="button" data-d="touch">Log contact today</button>`;
+ }
+ $('#dw').innerHTML=`<div class="dw-h"><div><h2 id="dwTitle">${esc(c.name)}</h2><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">${pill(c)}${pj?`<span class="st st-${pj.stage==='closed'?'withdrawn':pj.stage}">${SL[pj.stage]}</span>`:''}</div></div><button class="x" type="button" data-d="x" aria-label="Close">×</button></div>
+ <div class="dw-b">
+  ${r?`<div class="score" style="grid-template-columns:48px 1fr"><b style="font-size:30px">${r.total}</b>${bar(r.parts)}</div><p class="hint" style="margin:6px 0 14px">ATS score for ${esc(j.title)} at ${esc(j.co)}</p>
+   <div class="brk">${SEG.map(([k,l,w])=>`<div><span>${l}</span><span class="t"><i style="width:${r.parts[k]/w*100}%;background:${SEGC[k]}"></i></span><em>${Math.round(r.parts[k])}/${w}</em></div>`).join('')}</div>
+   <div style="margin-top:12px">${r.reqHit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}</div>`:''}
+  ${acts?`<div class="dw-acts">${acts}</div>`:''}
+  <h3>Details</h3>
+  <dl class="kv"><dt>Role</dt><dd>${esc(c.role||'Not set')}, ${c.exp} yrs</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone||'None')}</dd><dt>City</dt><dd>${esc(c.loc)}${c.reloc?', will relocate':''}</dd><dt>Available</dt><dd>${esc(c.notice||'30 days')}</dd><dt>Education</dt><dd>${esc(c.edu||'None')}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)}, ${days(c.lastActive)?days(c.lastActive)+' days ago':'today'}</dd>${me.role==='agency'?`<dt>Source</dt><dd>${c.source==='self'?'Self-registered':'Agency upload'}${c.claimed?', claimed by candidate':''}</dd>`:''}${c.status==='placed'?`<dt>Placed at</dt><dd>${esc(c.placedAt)}</dd>`:''}</dl>
+  ${ps.length?`<h3>${me.role==='agency'?'Applications':'In your pipelines'}</h3><table class="tbl"><tbody>${ps.map(p=>{const jj=jobOf(p.jid);return `<tr><td>${esc(jj.title)}<small>${esc(jj.co)}</small></td><td><span class="st st-${p.stage==='closed'?'withdrawn':p.stage}">${SL[p.stage]}</span></td><td class="num">${fmt(p.at)}</td></tr>`}).join('')}</tbody></table>`:''}
+  ${hist.length?`<h3>History</h3><ul class="feed">${hist.map(e=>`<li><span class="u"></span><p style="font-size:14px">${esc(evText(e))}</p><time>${rel(e.at)}</time></li>`).join('')}</ul>`:''}
+  <h3>Skills</h3><div>${c.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')||'<span class="hint">None listed</span>'}</div>
+  <h3>Resume</h3><pre class="cv">${esc(c.resume||'No resume yet.')}</pre>
+ </div>`;
+ if(!keep||!$('#drawer').open)$('#drawer').showModal();
+}
+$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer'){$('#drawer').close();return}
+ const b=e.target.closest('[data-d]');if(!b)return;const c=cand(dwCid);const a=b.dataset.d;
+ if(a==='x')$('#drawer').close();
+ if(a==='sl'){addPipe(c.id,dwJid);refresh()}
+ if(a==='mv'){const p=S.pipe.find(p=>p.cid===c.id&&p.jid===dwJid);move(p.id,b.dataset.to)}
+ if(a==='place'){const p=livePipes(c.id).find(p=>p.stage==='offered');placeCand(c,p);save();toast(`${c.name} marked as placed${p?' at '+jobOf(p.jid).co:''}. Recruiters with them in a pipeline were told.`);refresh()}
+ if(a==='restore'){c.status='active';c.lastActive=Date.now();delete c.placedAt;emit({cid:c.id,a:`${c.name} returned to the active pool.`,c:'The agency returned your profile to the active pool. Recruiters can see you again.'});save();toast(`${c.name} is back in the active pool.`);refresh()}
+ if(a==='touch'){c.lastActive=Date.now();emit({cid:c.id,a:`Agency logged contact with ${c.name}. 90-day clock reset.`});save();toast(`Contact logged. ${c.name}'s 90-day clock is reset.`);refresh()}
+});
+$('#drawer').addEventListener('close',()=>{dwCid=null});
+
+/* ================= candidate ================= */
+function fillCand(c){$('#cName').value=c.name;$('#cEmail').value=c.email;$('#cPhone').value=c.phone||'';$('#cLoc').value=c.loc||CITIES[0];$('#cRole').value=c.role||'';$('#cExp').value=c.exp||0;$('#cSkills').value=c.skills.join(', ');$('#cEdu').value=c.edu||'';$('#cReloc').checked=!!c.reloc;$('#cResume').value=c.resume||'';$('#cNotice').value=c.notice||'30 days'}
+function renderProfile(){const c=myCand();if(!c)return logout();
+ if(!$('#cLoc').options.length){$('#cLoc').innerHTML=CITIES.map(x=>`<option>${x}</option>`).join('');$('#cRole').innerHTML='<option value="">Choose a role</option>'+Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('');$('#cNotice').innerHTML=NOTICE.map(n=>`<option>${n}</option>`).join('');$('#cSample').innerHTML+=SAMPLES.map((x,i)=>`<option value="${i}">${esc(x[1])} sample</option>`).join('')}
+ fillCand(c);
+ $('#cHead').textContent=c.resume?'Your profile':'Add your resume to join the pool';
+ $('#cSrc').textContent=c.source==='agency'?`Added by the agency on ${fmt(c.created||c.lastActive)}`:'';
+ const d=days(c.lastActive),left=Math.max(0,90-d),live=livePipes(c.id).length;
+ let st;
+ if(c.status==='placed')st=`<div class="state done"><h3>Placed at ${esc(c.placedAt)}</h3><p>Congratulations. Recruiters no longer see your profile. If you are looking again, ask the agency to return you to the pool.</p></div>`;
+ else if(c.status==='removed')st=`<div class="state gone"><h3>Not in the pool</h3><p>Your profile was removed after 3 months without activity. Check your details and press Save profile to rejoin.</p></div>`;
+ else if(c.status==='new'||!c.resume)st=`<div class="state"><h3>Not visible to recruiters yet</h3><p>Choose a target role, add your skills and resume, then save.</p></div>`;
+ else st=`<div class="state${d>=60?' warn':''}"><h3>${d>=60?`Check in to stay listed`:'Visible to recruiters'}</h3><p>Last active ${d?d+' days ago':'today'}. ${left} days before your profile leaves the pool.${live?` You are in ${live} active application${live>1?'s':''}.`:''}</p><div class="meter"><i style="width:${left/90*100}%"></i></div><button class="btn primary sm" type="button" id="still" style="background:#fff;color:var(--deep)">I'm still looking</button></div>`;
+ $('#meState').innerHTML=st;
+ const b=$('#still');if(b)b.onclick=()=>{c.lastActive=Date.now();for(const p of livePipes(c.id)){const j=jobOf(p.jid);emit({cid:c.id,jid:j.id,co:j.co,r:`${c.name} confirmed they are still available.`})}save();renderProfile();toast('Thanks. Your 90-day clock is reset.')};
+ const l=myEvents(),s=S.seen[myKey()]||0;
+ $('#miniFeed').innerHTML=l.length?feedItems(l,s,4):'<li style="display:block;padding:16px 0" class="hint">No updates yet.</li>';
+}
+$('#cFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('That file is over 200 KB. Use a plain text resume.');return}f.text().then(t=>{$('#cResume').value=t;const p=parseResume(t,f.name);if(p.skills.length&&!$('#cSkills').value)$('#cSkills').value=p.skills.join(', ');toast('Resume loaded. Check it, then press Save profile.')});e.target.value=''});
+$('#cSample').addEventListener('change',e=>{const x=SAMPLES[e.target.value];if(!x)return;const c=myCand();
+ const s={name:c.name,role:x[1],exp:x[2],loc:x[3],skills:list(x[4]),edu:x[5],reloc:true,phone:c.phone||'555-0199',email:c.email};s.resume=makeResume(s);
+ fillCand({...c,...s});e.target.value='';toast('Sample resume loaded. Press Save profile to keep it.')});
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();const c=myCand();if(!c)return;
+ const sk=list($('#cSkills').value);if(!$('#cRole').value)return toast('Choose a target role.');if(!sk.length)return toast('Add at least one skill.');
+ const was=c.status;
+ Object.assign(c,{name:$('#cName').value.trim()||c.name,phone:$('#cPhone').value.trim(),loc:$('#cLoc').value,role:$('#cRole').value,exp:+$('#cExp').value||0,skills:sk,edu:$('#cEdu').value.trim(),reloc:$('#cReloc').checked,notice:$('#cNotice').value,lastActive:Date.now()});
+ c.resume=$('#cResume').value.trim()||makeResume(c);
+ if(c.status==='new'||c.status==='removed')c.status='active';
+ me.name=c.name;try{sessionStorage.setItem('kt-session',JSON.stringify(me))}catch(er){}
+ const live=livePipes(c.id);
+ for(const p of live){const j=jobOf(p.jid);emit({cid:c.id,jid:j.id,co:j.co,r:`${c.name} updated their profile and resume.`})}
+ emit({cid:c.id,a:was==='new'?`${c.name} added a resume and joined the pool.`:was==='removed'?`${c.name} rejoined the pool.`:`${c.name} updated their profile.`});
+ save();renderProfile();renderNav();
+ toast(was==='new'||was==='removed'?'You are in the talent pool. Recruiters can now find you.':live.length?`Saved. ${live.length>1?live.length+' recruiters considering you have':'The recruiter considering you has'} been told.`:'Saved. Your 90-day clock is reset.');
+});
+function renderApps(){const c=myCand();if(!c)return;
+ const ps=S.pipe.filter(p=>p.cid===c.id).sort((a,b)=>(b.stage==='offered')-(a.stage==='offered')||b.at-a.at);
+ $('#appList').innerHTML=ps.length?ps.map(p=>{const j=jobOf(p.jid);const idx=STEPS.indexOf(p.stage);const closed=idx<0;
+  return `<div class="app-card"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h3>${esc(j.title)}</h3><div class="k">${esc(j.co)}, ${esc(j.loc)}. Updated ${rel(p.at)}.</div></div><span class="st st-${p.stage==='closed'?'withdrawn':p.stage}" style="margin-left:auto">${SL[p.stage]}</span></div>
+  ${closed?`<p class="hint" style="margin-top:12px">${p.stage==='declined'?'You declined this offer.':p.stage==='withdrawn'?'This application ended when your status changed.':'The company is not moving forward with this application.'}</p>`:`<ol class="steps">${STEPS.map((s,i)=>`<li class="${i<idx||p.stage==='placed'?'done':i===idx?'now':''}">${{shortlisted:'Shortlisted',interview:'Interview',offered:'Offer',placed:'Joined'}[s]}</li>`).join('')}</ol>`}
+  ${p.stage==='offered'?`<div class="offer"><p>${esc(j.co)} has offered you the ${esc(j.title)} role. Accepting marks you as placed and withdraws your other applications.</p><button class="btn primary sm" type="button" data-acc="${p.id}">Accept offer</button><button class="btn quiet sm" type="button" data-dec="${p.id}">Decline</button></div>`:''}</div>`}).join('')
+ :`<div class="panel empty"><b>No applications yet</b>${c.resume?'When a recruiter shortlists you, it shows up here and you get an update.':'Add your resume under My profile so recruiters can find you.'}</div>`;
+}
+$('#appList').addEventListener('click',e=>{const c=myCand();
+ const a=e.target.closest('[data-acc]');if(a){const p=S.pipe.find(x=>x.id===a.dataset.acc);if(!confirm(`Accept the ${jobOf(p.jid).co} offer? Your other applications will be withdrawn.`))return;placeCand(c,p);save();renderApps();renderNav();toast(`Offer accepted. ${jobOf(p.jid).co} and the agency have been told.`)}
+ const d=e.target.closest('[data-dec]');if(d){const p=S.pipe.find(x=>x.id===d.dataset.dec);p.stage='declined';p.at=Date.now();stageEmit('declined',c,jobOf(p.jid));save();renderApps();renderNav();toast('Offer declined. The recruiter has been told.')}
+});
+
+/* ================= boot ================= */
+const removedNow=cleanup();save();
+renderSite();renderLogin();pub('home');
+if(me&&(me.role!=='candidate'||myCand()))enter();else me=null;
 }
 </script>
 </body>
