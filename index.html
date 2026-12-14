@@ -147,6 +147,10 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#DEDCD7;border-radius:10px;padding:4px;margin:22px 0 20px}
 .seg button{border:0;background:none;border-radius:7px;padding:8px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.inbox{margin-top:14px;border:1px dashed #9db8e6;background:var(--tint);border-radius:10px;padding:14px 16px;font-size:14px}
+.inbox small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:6px}
+.inbox .code{font-size:24px;font-weight:700;letter-spacing:.3em;font-variant-numeric:tabular-nums;color:var(--deep);margin:4px 0 8px}
+#lSwitch{margin-top:12px;display:flex;gap:6px 14px;flex-wrap:wrap}
 .demo{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
 .demo h3{font-size:14px;margin-bottom:4px}
 .demo-acc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left}
@@ -424,13 +428,17 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
   <div class="seg" id="lRole" role="group" aria-label="Account type"><button type="button" data-r="candidate">Candidate</button><button type="button" data-r="recruiter">Recruiter</button><button type="button" data-r="agency">Agency</button></div>
   <form id="lForm" novalidate>
    <div class="fld" id="lNameRow" hidden><label class="f" for="lName">Full name</label><input class="in" id="lName" autocomplete="name"></div>
-   <div class="fld"><label class="f" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username"></div>
-   <div class="fld"><label class="f" for="lPass">Password</label><input class="in" id="lPass" type="password" autocomplete="current-password"></div>
+   <p class="hint" id="lNote" hidden style="margin:8px 0 18px"></p>
+   <div class="fld" id="lEmailRow"><label class="f" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username"></div>
+   <div class="fld" id="lCodeRow" hidden><label class="f" for="lCode">6-digit code</label><input class="in num" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:22px;letter-spacing:.35em;text-align:center"></div>
+   <div class="fld" id="lPassRow"><label class="f" for="lPass" id="lPassL">Password</label><input class="in" id="lPass" type="password" autocomplete="current-password"></div>
+   <div class="fld" id="lPass2Row" hidden><label class="f" for="lPass2">Repeat the password</label><input class="in" id="lPass2" type="password" autocomplete="new-password"></div>
    <button class="btn primary" id="lBtn" type="submit" style="width:100%;padding:11px">Sign in</button>
    <p class="err" id="lErr" role="alert"></p>
   </form>
+  <div class="inbox" id="lInbox" hidden></div>
   <p class="hint" id="lSwitch"></p>
-  <div class="demo"><h3>Demo accounts</h3><p class="hint">Password for all of them: demo1234</p><div id="lDemo"></div></div>
+  <div class="demo"><h3>Demo accounts</h3><p class="hint" id="lDemoHint">Password for all of them: demo1234</p><div id="lDemo"></div></div>
   <p style="margin-top:22px"><button class="link" type="button" data-home>Back to the home page</button></p>
  </div></div>
 </div>
@@ -546,7 +554,7 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const DAY=864e5,KEY='ktalent-demo-v7';
+const DAY=864e5,KEY='ktalent-demo-v8';
 const today=new Date();today.setHours(12,0,0,0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -725,6 +733,8 @@ function seedAll(){
  const iv=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j2');const c=cand(iv.cid),j=jobOf('j2');
  emit({cid:c.id,jid:'j2',co:j.co,r:`${c.name} updated their profile and resume.`,a:`${c.name} updated their profile.`,at:Date.now()-5*36e5});
  const iv2=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j1');if(iv2){const c2=cand(iv2.cid),j1=jobOf('j1');emit({cid:c2.id,jid:'j1',co:j1.co,r:`${c2.name} confirmed they are still available.`,a:`${c2.name} checked in.`,at:Date.now()-26*36e5})}
+ const off=S.pipe.find(p=>p.stage==='offered'&&p.jid==='j2');if(off){const oc=cand(off.cid);oc.pw=PW;oc.claimed=oc.created}
+ S.db.forEach(c=>{if(c.source==='agency')c.invited=c.created});
  S.ev.sort((a,b)=>b.at-a.at);
  S.seen={'agency':Date.now()-2*DAY,'rec:Kairo Labs':Date.now()-3*DAY,'rec:Nimbus Fintech':Date.now()-3*DAY};
 }
@@ -794,38 +804,79 @@ function renderSite(){const j=jobOf('j2');const r=rankJob(j).slice(0,5);
 }
 let lRole='recruiter',lMode='in';
 const demoCand=()=>{const p=S.pipe.find(p=>p.stage==='offered'&&p.jid==='j2');const c=p&&cand(p.cid);return c&&c.status==='active'?c:S.db.find(c=>c.status==='active'&&days(c.lastActive)<30)};
+let otp=null;
+const hasAccount=c=>!!(c&&(c.pw||c.source==='self'));
+function sendCode(email){otp={email,code:String(Math.floor(100000+Math.random()*900000)),at:Date.now(),tries:0};return otp}
 function renderLogin(){
  $$('#lRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===lRole));
- const reg=lMode==='up';
- $('#lTitle').textContent=reg?'Create your candidate account':'Sign in';
- $('#lHead').textContent=reg?'Join the talent pool.':{candidate:'Follow every application.',recruiter:'Find the right people, fast.',agency:'Run the whole pool.'}[lRole];
- $('#lSub').textContent=reg?'If the agency already uploaded your resume, use the same email and you will take over that profile.':{candidate:'See where you stand with each company, answer offers and keep your profile active.',recruiter:'Describe a role, get a ranked shortlist and hear the moment a candidate changes.',agency:'Upload resumes in bulk, merge duplicates, mark placements and see every update.'}[lRole];
- $('#lNameRow').hidden=!reg;$('#lBtn').textContent=reg?'Create account':'Sign in';$('#lRole').hidden=reg;
- $('#lPass').autocomplete=reg?'new-password':'current-password';
- $('#lSwitch').innerHTML=lRole!=='candidate'?'':reg?'Already have an account? <button class="link" type="button" data-m="in">Sign in</button>':'New here? <button class="link" type="button" data-m="up">Create a candidate account</button>';
- const d=demoCand();
- const acc=lRole==='candidate'?(d?[{email:d.email,name:d.name,sub:'Candidate with an offer waiting'}]:[]):STAFF.filter(x=>x.role===lRole).map(x=>({...x,sub:x.role==='agency'?'Agency admin':'Recruiter, '+x.company}));
- $('#lDemo').innerHTML=reg?'':acc.map(a=>`<button class="demo-acc" type="button" data-e="${esc(a.email)}"><span><b>${esc(a.name)}</b><small>${esc(a.sub)}, ${esc(a.email)}</small></span><span class="go">Sign in</span></button>`).join('');
- $('.demo').hidden=reg;$('#lErr').textContent='';
+ const m=lMode,cand=lRole==='candidate';
+ const T={in:'Sign in',up:'Create your candidate account',code:'Sign in with a code',verify:'Check your email',setpw:'Create your password'}[m];
+ $('#lTitle').textContent=T;
+ $('#lHead').textContent=m==='up'?'Join the talent pool.':m==='setpw'?'One last step.':{candidate:'Follow every application.',recruiter:'Find the right people, fast.',agency:'Run the whole pool.'}[lRole];
+ $('#lSub').textContent=m==='up'?'If the agency already added your resume, we will send a code to that email so you can take over your profile.':{candidate:'Agency invited you? Sign in with your email and a one-time code, then create a password.',recruiter:'Describe a role, get a ranked shortlist and hear the moment a candidate changes.',agency:'Upload resumes in bulk, merge duplicates, mark placements and see every update.'}[lRole];
+ $('#lRole').hidden=m!=='in';
+ $('#lNameRow').hidden=m!=='up';
+ $('#lEmailRow').hidden=m==='verify'||m==='setpw';
+ $('#lCodeRow').hidden=m!=='verify';
+ $('#lPassRow').hidden=m==='code'||m==='verify';
+ $('#lPass2Row').hidden=m!=='setpw';
+ $('#lPassL').textContent=m==='setpw'?'New password':'Password';
+ $('#lPass').autocomplete=m==='in'?'current-password':'new-password';
+ $('#lBtn').textContent={in:'Sign in',up:'Create account',code:'Email me a code',verify:'Verify code',setpw:'Create account and continue'}[m];
+ const note={verify:otp?`We sent a 6-digit code to ${otp.email}. It expires in 10 minutes.`:'',setpw:otp?`Email confirmed: ${otp.email}. Choose a password for next time.`:''}[m]||'';
+ $('#lNote').hidden=!note;$('#lNote').textContent=note;
+ $('#lInbox').hidden=!(m==='verify'&&otp);
+ if(m==='verify'&&otp)$('#lInbox').innerHTML=`<small>Demo inbox. In the live product this arrives by email to ${esc(otp.email)}.</small>Your KTalent sign-in code is<div class="code">${otp.code}</div><button class="link" type="button" id="lFill">Fill in the code</button>`;
+ const L=(k,t)=>`<button class="link" type="button" data-m="${k}">${t}</button>`;
+ $('#lSwitch').innerHTML=!cand?'':{in:L('code','Sign in with a one-time code')+L('up','Create an account'),up:'Already registered? '+L('in','Sign in')+L('code','Use a one-time code'),code:L('in','Sign in with a password instead'),verify:`<button class="link" type="button" id="lResend">Send a new code</button>`+L('code','Use a different email'),setpw:''}[m];
+ const d=demoCand(),inv=invitedDemo();
+ const acc=cand?[d&&{email:d.email,name:d.name,sub:'Has an offer waiting, signs in with password',go:'Sign in'},inv&&{email:inv.email,name:inv.name,sub:'Uploaded by the agency, no password yet',go:'Get a code',otp:1}].filter(Boolean):STAFF.filter(x=>x.role===lRole).map(x=>({...x,sub:x.role==='agency'?'Agency admin':'Recruiter, '+x.company,go:'Sign in'}));
+ $('#lDemo').innerHTML=acc.map(a=>`<button class="demo-acc" type="button" data-e="${esc(a.email)}" ${a.otp?'data-otp="1"':''}><span><b>${esc(a.name)}</b><small>${esc(a.sub)}<br>${esc(a.email)}</small></span><span class="go">${a.go}</span></button>`).join('');
+ $('#lDemoHint').textContent=cand?'Password for accounts that have one: demo1234. Invited candidates sign in with a code.':'Password for all of them: demo1234';
+ $('.demo').hidden=m!=='in';$('#lErr').textContent='';
 }
+const invitedDemo=()=>S.db.find(c=>c.source==='agency'&&!c.pw&&c.status==='active'&&livePipes(c.id).length);
 $('#lRole').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){lRole=b.dataset.r;lMode='in';renderLogin()}});
-$('#lSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;renderLogin()}});
-$('#lDemo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){$('#lEmail').value=b.dataset.e;$('#lPass').value=PW;$('#lForm').requestSubmit()}});
+$('#lSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;if(lMode!=='verify')otp=lMode==='code'?null:otp;renderLogin();(lMode==='code'||lMode==='in'?$('#lEmail'):$('#lName')).focus()}
+ if(e.target.id==='lResend'&&otp){sendCode(otp.email);$('#lCode').value='';renderLogin();toast('A new code is on its way.')}});
+$('#lInbox').addEventListener('click',e=>{if(e.target.id==='lFill'&&otp){$('#lCode').value=otp.code;$('#lCode').focus()}});
+$('#lDemo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;$('#lEmail').value=b.dataset.e;if(b.dataset.otp){lMode='code';$('#lForm').requestSubmit();return}$('#lPass').value=PW;$('#lForm').requestSubmit()});
 $('#lForm').addEventListener('submit',e=>{e.preventDefault();
  const email=norm($('#lEmail').value),pw=$('#lPass').value,err=m=>$('#lErr').textContent=m;
+ const valid=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+ const find=em=>S.db.find(c=>c.email===em&&c.status!=='merged');
+ if(lMode==='code'){
+  if(!valid)return err('Enter the email the agency has for you.');
+  const c=find(email);if(!c)return err('No profile uses that email. Check it, or create a new account.');
+  sendCode(email);lMode='verify';renderLogin();$('#lCode').value='';$('#lCode').focus();return}
+ if(lMode==='verify'){
+  const code=$('#lCode').value.replace(/\D/g,'');
+  if(!otp)return err('Ask for a new code.');
+  if(Date.now()-otp.at>10*60e3)return err('That code has expired. Send a new one.');
+  if(++otp.tries>5)return err('Too many attempts. Send a new code.');
+  if(code!==otp.code)return err(`That code is not right. ${Math.max(0,5-otp.tries)} tries left.`);
+  const c=find(otp.email);
+  if(hasAccount(c)){otp=null;c.lastActive=Date.now();save();return login({role:'candidate',email:c.email,name:c.name})}
+  lMode='setpw';renderLogin();$('#lPass').value='';$('#lPass2').value='';$('#lPass').focus();return}
+ if(lMode==='setpw'){
+  if(!otp)return err('Start again with your email.');
+  if(pw.length<8)return err('Use at least 8 characters for the password.');
+  if(pw!==$('#lPass2').value)return err('The two passwords do not match.');
+  const c=find(otp.email);c.pw=pw;c.claimed=Date.now();c.lastActive=Date.now();if(c.status==='removed')c.status='active';
+  emit({cid:c.id,a:`${c.name} accepted the invitation and created an account.`,c:'Welcome. The agency had already added your resume, so your profile is ready. Check it is up to date.'});
+  otp=null;$('#lPass2').value='';save();return login({role:'candidate',email:c.email,name:c.name},'claimed')}
  if(!email||!pw)return err('Enter your email and password.');
  if(lMode==='up'){
   const name=$('#lName').value.trim();if(!name)return err('Enter your full name.');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err('Enter a valid email address.');
+  if(!valid)return err('Enter a valid email address.');
+  const ex=find(email);
+  if(ex&&hasAccount(ex))return err('That email already has an account. Sign in instead.');
+  if(ex){sendCode(email);lMode='verify';renderLogin();$('#lNote').textContent=`The agency already has a profile for ${email}. Enter the code we sent there to take it over.`;$('#lCode').focus();return}
   if(pw.length<8)return err('Use at least 8 characters for the password.');
-  const ex=S.db.find(c=>c.email===email&&c.status!=='merged');
-  if(ex&&(ex.pw||ex.source==='self'))return err('That email already has an account. Sign in instead.');
-  if(ex){ex.pw=pw;ex.claimed=Date.now();ex.lastActive=Date.now();if(ex.status==='removed')ex.status='active';
-   emit({cid:ex.id,a:`${ex.name} signed up and took over the profile the agency uploaded.`,c:'Welcome. The agency had already added your resume, so your profile is ready. Check it is up to date.'});
-   save();return login({role:'candidate',email,name:ex.name},'claimed')}
   const c={id:'c'+Date.now(),email,name,phone:'',loc:CITIES[0],reloc:false,role:'',exp:0,skills:[],edu:'',notice:'30 days',lastActive:Date.now(),created:Date.now(),status:'new',resume:'',pw,source:'self'};
   S.db.unshift(c);emit({cid:c.id,a:`${name} created a candidate account.`});save();return login({role:'candidate',email,name},'new')}
- if(lRole==='candidate'){const c=S.db.find(x=>x.email===email&&x.status!=='merged');
+ if(lRole==='candidate'){const c=find(email);
+  if(c&&!hasAccount(c)){$('#lPass').value='';lMode='code';renderLogin();$('#lEmail').value=email;return err('You have not set a password yet. Press Email me a code to sign in and create one.')}
   if(!c||(c.pw||PW)!==pw)return err('That email and password do not match a candidate account.');
   return login({role:'candidate',email,name:c.name})}
  const u=STAFF.find(x=>x.email===email&&x.role===lRole);
@@ -833,7 +884,7 @@ $('#lForm').addEventListener('submit',e=>{e.preventDefault();
  login(u);
 });
 function login(u,how){me=u;try{sessionStorage.setItem('kt-session',JSON.stringify(u))}catch(e){}$('#lPass').value='';$('#lEmail').value='';enter(true);
- if(how==='new')toast('Account created. Add your resume to join the talent pool.');if(how==='claimed')toast('Your existing profile is now linked to this account.')}
+ if(how==='new')toast('Account created. Add your resume to join the talent pool.');if(how==='claimed')toast('Account created. The resume the agency uploaded is already in your profile.')}
 function logout(){me=null;view=null;try{sessionStorage.removeItem('kt-session')}catch(e){}document.body.removeAttribute('data-auth');setHash(location.pathname);if($('#drawer').open)$('#drawer').close();renderSite();pub('home')}
 function enter(fresh){
  document.body.dataset.auth=me.role;
@@ -943,7 +994,7 @@ function renderPool(){
  if(!$('#fRole').options.length)$('#fRole').innerHTML='<option value="">Any role</option>'+Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('');
  const q=norm($('#q').value),fr=$('#fRole').value,fs=$('#fSrc').value;
  const rows=S.db.filter(c=>c.status!=='merged'&&(poolF==='all'||statusOf(c)===poolF)&&(!fr||c.role===fr)&&(!fs||c.source===fs)&&(!q||(c.name+' '+c.role+' '+c.skills.join(' ')+' '+c.loc+' '+c.email).toLowerCase().includes(q))).sort((a,b)=>b.lastActive-a.lastActive);
- $('#poolT tbody').innerHTML=rows.slice(0,poolN).map(c=>`<tr class="clk" data-open="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b><small>${esc(c.email)}</small></td><td>${esc(c.role||'Not set')}</td><td class="hide-m num">${c.exp} yrs</td><td class="hide-m">${esc(c.loc)}</td><td class="hide-m src">${c.source==='self'?'Self-registered':'Agency upload'}${c.claimed?', claimed':''}</td><td>${days(c.lastActive)?days(c.lastActive)+' days ago':'Today'}<small>${fmt(c.lastActive)}</small></td><td>${c.status==='new'?'<span class="st st-shortlisted">No resume yet</span>':pill(c)}${c.status==='placed'?`<small>${esc(c.placedAt)}</small>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty"><b>No candidates match</b>Clear the search or pick another filter.</td></tr>';
+ $('#poolT tbody').innerHTML=rows.slice(0,poolN).map(c=>`<tr class="clk" data-open="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b><small>${esc(c.email)}</small></td><td>${esc(c.role||'Not set')}</td><td class="hide-m num">${c.exp} yrs</td><td class="hide-m">${esc(c.loc)}</td><td class="hide-m src">${c.source==='self'?'Self-registered':'Agency upload'}<small>${acctLabel(c)}</small></td><td>${days(c.lastActive)?days(c.lastActive)+' days ago':'Today'}<small>${fmt(c.lastActive)}</small></td><td>${c.status==='new'?'<span class="st st-shortlisted">No resume yet</span>':pill(c)}${c.status==='placed'?`<small>${esc(c.placedAt)}</small>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty"><b>No candidates match</b>Clear the search or pick another filter.</td></tr>';
  $('#poolNote').textContent=`Showing ${Math.min(poolN,rows.length)} of ${rows.length}`;$('#more').hidden=rows.length<=poolN;
 }
 $('#poolSum').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){poolF=b.dataset.f;poolN=50;renderPool()}});
@@ -986,6 +1037,7 @@ function parseResume(text,file){
  return {name,email:norm(email),phone,skills,exp,loc,role,edu,reloc:/relocat|remote/.test(lo),resume:t.trim(),file};
 }
 let staged=[];
+const acctLabel=c=>c.source==='self'||c.claimed?'Account active':c.invited?'Invited, not signed in yet':'Not invited';
 const findMatch=x=>S.db.find(c=>c.status!=='merged'&&((x.email&&c.email===x.email)||(digits(x.phone).length>=7&&digits(c.phone)===digits(x.phone))));
 function renderStaged(){
  staged.forEach(x=>{if(x.act===undefined){x.match=findMatch(x);const dupIn=staged.filter(y=>y!==x&&y.email&&y.email===x.email&&y.act!=='skip'&&y.act!==undefined).length;x.act=!x.email?'skip':dupIn?'skip':x.match?'update':'new'}});
@@ -1014,13 +1066,13 @@ $('#bOut').addEventListener('click',e=>{
  if(e.target.id==='bClear'){staged=[];renderStaged()}
  if(e.target.id==='bAdd'){let a=0,u=0;
   for(const x of staged){
-   if(x.act==='new'&&!findMatch(x)){S.db.unshift({id:'c'+Date.now()+'-'+a,name:x.name,email:x.email,phone:x.phone,loc:x.loc,reloc:x.reloc,role:x.role,exp:x.exp,skills:x.skills,edu:x.edu,notice:'30 days',lastActive:Date.now(),created:Date.now(),status:'active',resume:x.resume,source:'agency'});a++}
+   if(x.act==='new'&&!findMatch(x)){S.db.unshift({id:'c'+Date.now()+'-'+a,name:x.name,email:x.email,phone:x.phone,loc:x.loc,reloc:x.reloc,role:x.role,exp:x.exp,skills:x.skills,edu:x.edu,notice:'30 days',lastActive:Date.now(),created:Date.now(),status:'active',resume:x.resume,source:'agency',invited:Date.now()});a++}
    if(x.act==='update'&&x.match){const c=x.match;c.resume=x.resume;c.skills=[...new Set([...c.skills,...x.skills])];c.exp=Math.max(c.exp,x.exp);c.lastActive=Date.now();if(c.status==='removed')c.status='active';u++;
     emit({cid:c.id,c:'The agency added a newer copy of your resume to your profile.'});
     for(const p of livePipes(c.id)){const j=jobOf(p.jid);emit({cid:c.id,jid:j.id,co:j.co,r:`${c.name}'s resume was updated by the agency.`})}}
   }
-  if(a||u)emit({a:`Bulk upload: ${a} new profile${a===1?'':'s'} added, ${u} updated.`});
-  staged=[];save();renderStaged();renderNav();toast(`${a} added and ${u} updated in the talent pool.`)}
+  if(a||u)emit({a:`Bulk upload: ${a} new profile${a===1?'':'s'} added, ${u} updated.${a?` Invitation emails sent to ${a===1?'the new candidate':'all '+a+' new candidates'}.`:''}`});
+  staged=[];save();renderStaged();renderNav();toast(`${a} added and ${u} updated. ${a?'Each new candidate was emailed an invitation to sign in.':''}`)}
 });
 
 /* ================= drawer ================= */
@@ -1041,6 +1093,7 @@ function openCand(id,jid,keep){const c=cand(id);if(!c)return;dwCid=id;dwJid=jid|
   if(c.status==='active')acts+=`<button class="btn quiet" type="button" data-d="place">Mark placed</button>`;
   if(c.status!=='active'&&c.status!=='new')acts+=`<button class="btn quiet" type="button" data-d="restore">${c.status==='placed'?'Return to pool':'Restore to pool'}</button>`;
   else acts+=`<button class="btn quiet" type="button" data-d="touch">Log contact today</button>`;
+  if(!hasAccount(c)&&c.status!=='merged')acts+=`<button class="btn quiet" type="button" data-d="invite">${c.invited?'Resend invitation':'Send invitation'}</button>`;
  }
  $('#dw').innerHTML=`<div class="dw-h"><div><h2 id="dwTitle">${esc(c.name)}</h2><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">${pill(c)}${pj?`<span class="st st-${pj.stage==='closed'?'withdrawn':pj.stage}">${SL[pj.stage]}</span>`:''}</div></div><button class="x" type="button" data-d="x" aria-label="Close">×</button></div>
  <div class="dw-b">
@@ -1049,7 +1102,7 @@ function openCand(id,jid,keep){const c=cand(id);if(!c)return;dwCid=id;dwJid=jid|
    <div style="margin-top:12px">${r.reqHit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}</div>`:''}
   ${acts?`<div class="dw-acts">${acts}</div>`:''}
   <h3>Details</h3>
-  <dl class="kv"><dt>Role</dt><dd>${esc(c.role||'Not set')}, ${c.exp} yrs</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone||'None')}</dd><dt>City</dt><dd>${esc(c.loc)}${c.reloc?', will relocate':''}</dd><dt>Available</dt><dd>${esc(c.notice||'30 days')}</dd><dt>Education</dt><dd>${esc(c.edu||'None')}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)}, ${days(c.lastActive)?days(c.lastActive)+' days ago':'today'}</dd>${me.role==='agency'?`<dt>Source</dt><dd>${c.source==='self'?'Self-registered':'Agency upload'}${c.claimed?', claimed by candidate':''}</dd>`:''}${c.status==='placed'?`<dt>Placed at</dt><dd>${esc(c.placedAt)}</dd>`:''}</dl>
+  <dl class="kv"><dt>Role</dt><dd>${esc(c.role||'Not set')}, ${c.exp} yrs</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone||'None')}</dd><dt>City</dt><dd>${esc(c.loc)}${c.reloc?', will relocate':''}</dd><dt>Available</dt><dd>${esc(c.notice||'30 days')}</dd><dt>Education</dt><dd>${esc(c.edu||'None')}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)}, ${days(c.lastActive)?days(c.lastActive)+' days ago':'today'}</dd>${me.role==='agency'?`<dt>Source</dt><dd>${c.source==='self'?'Self-registered':'Agency upload'}</dd><dt>Account</dt><dd>${acctLabel(c)}${!hasAccount(c)&&c.invited?`, invited ${fmt(c.invited)}`:''}</dd>`:''}${c.status==='placed'?`<dt>Placed at</dt><dd>${esc(c.placedAt)}</dd>`:''}</dl>
   ${ps.length?`<h3>${me.role==='agency'?'Applications':'In your pipelines'}</h3><table class="tbl"><tbody>${ps.map(p=>{const jj=jobOf(p.jid);return `<tr><td>${esc(jj.title)}<small>${esc(jj.co)}</small></td><td><span class="st st-${p.stage==='closed'?'withdrawn':p.stage}">${SL[p.stage]}</span></td><td class="num">${fmt(p.at)}</td></tr>`}).join('')}</tbody></table>`:''}
   ${hist.length?`<h3>History</h3><ul class="feed">${hist.map(e=>`<li><span class="u"></span><p style="font-size:14px">${esc(evText(e))}</p><time>${rel(e.at)}</time></li>`).join('')}</ul>`:''}
   <h3>Skills</h3><div>${c.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')||'<span class="hint">None listed</span>'}</div>
@@ -1064,6 +1117,7 @@ $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer'){$('#drawer'
  if(a==='mv'){const p=S.pipe.find(p=>p.cid===c.id&&p.jid===dwJid);move(p.id,b.dataset.to)}
  if(a==='place'){const p=livePipes(c.id).find(p=>p.stage==='offered');placeCand(c,p);save();toast(`${c.name} marked as placed${p?' at '+jobOf(p.jid).co:''}. Recruiters with them in a pipeline were told.`);refresh()}
  if(a==='restore'){c.status='active';c.lastActive=Date.now();delete c.placedAt;emit({cid:c.id,a:`${c.name} returned to the active pool.`,c:'The agency returned your profile to the active pool. Recruiters can see you again.'});save();toast(`${c.name} is back in the active pool.`);refresh()}
+ if(a==='invite'){c.invited=Date.now();emit({cid:c.id,a:`Invitation email sent to ${c.name} at ${c.email}.`});save();toast(`Invitation sent to ${c.email}.`);refresh()}
  if(a==='touch'){c.lastActive=Date.now();emit({cid:c.id,a:`Agency logged contact with ${c.name}. 90-day clock reset.`});save();toast(`Contact logged. ${c.name}'s 90-day clock is reset.`);refresh()}
 });
 $('#drawer').addEventListener('close',()=>{dwCid=null});
