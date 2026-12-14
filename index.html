@@ -57,6 +57,8 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--sunk);border:1px solid var(--line2);margin:0 4px 4px 0;white-space:nowrap}
 .chip.hit{background:var(--tint);border-color:#cfdef8;color:var(--deep)}
 .chip.hit::before{content:"✓";font-weight:700;color:var(--blue)}
+.chip.weak{background:#fff;border:1px dashed #9db8e6;color:var(--deep)}
+.chip.weak::before{content:"~";font-weight:700;color:var(--blue)}
 .chip.miss{background:var(--badbg);border-color:#f3c9c3;color:var(--bad)}
 .chip.miss::before{content:"✕";font-weight:700}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -117,7 +119,7 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .desk li{padding:7px 0;border-bottom:1px solid var(--line2);font-size:14.5px}
 .anat{margin-top:44px;background:var(--surface);border-radius:14px;padding:32px}
 .anat .big{height:22px;border-radius:6px}
-.anat-k{display:grid;grid-template-columns:45fr 20fr 20fr 10fr 5fr;margin-top:14px}
+.anat-k{display:grid;grid-template-columns:40fr 20fr 25fr 10fr 5fr;margin-top:14px}
 .anat-k div{padding-right:10px;font-size:13.5px;border-left:1px solid var(--line);padding-left:10px}
 .anat-k div:first-child{border-left:0;padding-left:0}
 .anat-k b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -385,13 +387,13 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
   <h2>How a score is built.</h2>
   <p class="sub">Every candidate gets 100 points across five checks. The bar shows where each point came from, so a recruiter can see why someone ranks where they do.</p>
   <div class="anat">
-   <span class="sbar big"><i class="s-skill" style="width:45%"></i><i class="s-exp" style="width:20%"></i><i class="s-kw" style="width:20%"></i><i class="s-nice" style="width:10%"></i><i class="s-loc" style="width:5%"></i></span>
+   <span class="sbar big"><i class="s-skill" style="width:40%"></i><i class="s-exp" style="width:20%"></i><i class="s-kw" style="width:25%"></i><i class="s-nice" style="width:10%"></i><i class="s-loc" style="width:5%"></i></span>
    <div class="anat-k">
-    <div><b>45</b><span>Must-have skills found in the profile or resume</span></div>
-    <div><b>20</b><span>Experience, full marks at the minimum years</span></div>
-    <div><b>20</b><span>Words shared with the job description</span></div>
+    <div><b>40</b><span>Must-have skills. Full marks when used in past work, half when only listed</span></div>
+    <div><b>20</b><span>Experience. Full marks from the minimum up to six years above it</span></div>
+    <div><b>25</b><span>Words from the job description found in the resume</span></div>
     <div><b>10</b><span>Nice-to-have skills</span></div>
-    <div><b>5</b><span>City, remote or will relocate</span></div>
+    <div><b>5</b><span>Same city or remote. Part marks if willing to relocate</span></div>
    </div>
   </div>
  </div></section>
@@ -554,7 +556,7 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const DAY=864e5,KEY='ktalent-demo-v8';
+const DAY=864e5,KEY='ktalent-demo-v12';
 const today=new Date();today.setHours(12,0,0,0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -591,38 +593,126 @@ let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const sample=(a,n)=>{const c=[...a],o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(rnd()*c.length),1)[0]);return o};
 
-const PROJ={
- 'Software engineer':['Cut API latency 38% by adding Redis caching to a high-traffic order service','Led migration of a monolith module to Spring Boot microservices','Built an internal admin dashboard in React used by 120 staff'],
- 'AI/ML engineer':['Fine-tuned an LLM for multilingual customer support, lifting resolution rate 22%','Built a RAG search assistant over 40k policy documents','Deployed a defect-detection vision model to factory edge devices'],
- 'Data analyst':['Built a Power BI sales dashboard used weekly by 30 managers','Ran A/B tests on checkout flow that raised conversion 6%','Automated monthly reporting with SQL and Python, saving 2 days a month'],
- 'DevOps engineer':['Moved 40 services to Kubernetes with Helm and zero downtime','Wrote Terraform modules for multi-account AWS landing zone','Cut CI pipeline time from 25 to 8 minutes'],
- 'Frontend developer':['Rebuilt a booking web app in Next.js, improving Lighthouse score to 96','Created a shared component library used by 4 product teams','Delivered multi-language support across a customer portal'],
- 'QA engineer':['Automated 600 regression cases with Selenium and Cypress','Set up API test suites in Postman for 3 payment services','Reduced production defects 30% by introducing release checklists']};
+const ORGS=['Finlo Payments','Brightpath Logistics','Nuvia Health','Cobalt Retail Group','Arcline Software','Tidewater Bank','Kestrel Analytics','Orchid Commerce','Meridian Telecom','Sandstone Insurance','Bluefin Systems','Helix Labs','Quarry Infotech','Lumen EdTech','Palmgrove Hotels','Redwave Media','Corvid Security','Saffron Foods'];
+const UNIS=['Kerala University','Anna University','VIT Vellore','Manipal Institute of Technology','Cochin University of Science and Technology','College of Engineering Trivandrum','Christ University','Amrita Vishwa Vidyapeetham','Osmania University','University of Mumbai'];
+const SKB={
+ 'java':['Built order and billing services in Java','Rewrote a slow Java batch job, cutting run time by {p}%'],
+ 'python':['Wrote Python scripts to automate data clean-up','Built internal Python tools used by {t} teams'],
+ 'javascript':['Built interactive screens in JavaScript for the customer portal','Fixed long-standing JavaScript bugs in the checkout flow'],
+ 'sql':['Wrote and tuned SQL queries on tables with tens of millions of rows','Designed SQL schemas for a new reporting service'],
+ 'git':['Set up Git branching rules and pull request reviews for the team'],
+ 'rest api':['Designed REST API endpoints used by the mobile app and partners','Versioned a public REST API without breaking existing clients'],
+ 'data structures':['Improved search speed by choosing better data structures for the product index'],
+ 'spring boot':['Built microservices with Spring Boot for payments and refunds','Moved legacy modules to Spring Boot'],
+ 'react':['Built customer-facing pages in React','Rebuilt the admin dashboard in React'],
+ 'node.js':['Wrote Node.js services for notifications and email'],
+ 'docker':['Packaged services with Docker for consistent local and production setups','Containerised {n} legacy apps with Docker'],
+ 'aws':['Ran production services on AWS (EC2, S3, RDS)','Cut the monthly AWS bill by {p}% by right-sizing instances'],
+ 'microservices':['Split a monolith into {t} microservices with clear ownership'],
+ 'typescript':['Moved the front end codebase to TypeScript, catching bugs before release'],
+ 'kubernetes':['Ran workloads on Kubernetes across {t} environments','Moved {n} services onto Kubernetes with zero downtime'],
+ 'system design':['Led system design reviews for new services'],
+ 'go':['Wrote a high-throughput event consumer in Go'],
+ 'machine learning':['Built machine learning models for demand forecasting, improving accuracy by {p}%','Shipped a machine learning churn model used by the retention team'],
+ 'pytorch':['Trained and fine-tuned PyTorch models for text and image tasks'],
+ 'numpy':['Wrote NumPy-based feature pipelines for model training'],
+ 'pandas':['Cleaned and joined messy datasets with pandas','Automated weekly data preparation with pandas'],
+ 'tensorflow':['Trained TensorFlow models for image classification'],
+ 'deep learning':['Built deep learning models for defect detection on production photos'],
+ 'nlp':['Built NLP models to route customer tickets to the right team'],
+ 'llm':['Fine-tuned an LLM for customer support replies','Evaluated LLM prompts and guardrails before release'],
+ 'computer vision':['Built a computer vision model to read shelf labels from store photos'],
+ 'scikit-learn':['Trained scikit-learn baselines before moving to larger models'],
+ 'mlops':['Set up MLOps practices: model registry, monitoring and retraining jobs'],
+ 'transformers':['Fine-tuned transformers for document classification'],
+ 'rag':['Built a RAG search assistant over {n}k internal documents'],
+ 'statistics':['Used statistics to size experiments and check results were significant'],
+ 'excel':['Built Excel models for monthly budget tracking'],
+ 'power bi':['Built Power BI dashboards for {t} regional managers'],
+ 'tableau':['Built Tableau dashboards for sales and stock levels'],
+ 'dashboards':['Owned the weekly sales dashboards used by leadership'],
+ 'a/b testing':['Ran A/B testing on the checkout page, lifting conversion by {p}%'],
+ 'etl':['Built ETL jobs that load data from three systems every night'],
+ 'looker':['Modelled data in Looker for self-serve reporting'],
+ 'r':['Ran survival analysis in R for subscription renewals'],
+ 'linux':['Ran and patched Linux servers for production services','Hardened Linux hosts to pass a security audit'],
+ 'ci/cd':['Owned the CI/CD pipelines, cutting build time from {a} to {b} minutes','Set up CI/CD for {n} repositories'],
+ 'terraform':['Wrote Terraform modules for networking and access control'],
+ 'ansible':['Automated server setup with Ansible playbooks'],
+ 'jenkins':['Maintained Jenkins jobs for builds and releases'],
+ 'prometheus':['Set up Prometheus alerting and wrote runbooks for the on-call rota'],
+ 'azure':['Moved file storage and backups to Azure'],
+ 'bash':['Wrote Bash scripts for backups and log rotation'],
+ 'helm':['Packaged services as Helm charts for repeatable deploys'],
+ 'gcp':['Ran analytics workloads on GCP'],
+ 'html':['Built accessible HTML templates for marketing pages'],
+ 'css':['Cleaned up CSS across the site, removing {p}% of unused styles'],
+ 'next.js':['Rebuilt the booking site in Next.js, raising the Lighthouse score to {l}'],
+ 'redux':['Simplified app state with Redux'],
+ 'tailwind':['Built a design system with Tailwind used by {t} teams'],
+ 'testing':['Added unit and integration testing to the front end, reaching {p}% coverage'],
+ 'figma':['Worked from Figma designs with the product designer every sprint'],
+ 'vue':['Maintained a Vue admin app for operations staff'],
+ 'accessibility':['Fixed accessibility issues across checkout to meet WCAG AA'],
+ 'manual testing':['Did manual testing of each release on web and mobile'],
+ 'test cases':['Wrote and maintained {n}00 test cases for the payments app'],
+ 'selenium':['Automated regression suites with Selenium'],
+ 'api testing':['Led API testing for three payment services'],
+ 'postman':['Built Postman collections for API checks before each release'],
+ 'jira':['Tracked defects and release status in Jira'],
+ 'cypress':['Added Cypress end-to-end tests for the booking journey'],
+ 'performance testing':['Ran performance testing before peak season sales']};
+const GEN={
+ 'Software engineer':['Handled production support on a weekly rota','Mentored {t} junior developers','Worked closely with product managers on quarterly plans'],
+ 'AI/ML engineer':['Presented model results to business teams every sprint','Wrote documentation so other teams could reuse models','Worked with data engineers on training data quality'],
+ 'Data analyst':['Answered ad hoc questions from finance and category teams','Trained managers to use the reports themselves','Documented metric definitions for the whole company'],
+ 'DevOps engineer':['Took part in the on-call rota and post-incident reviews','Kept uptime above 99.9% for customer-facing services','Worked with developers to make deploys self-service'],
+ 'Frontend developer':['Paired with designers on new features','Reviewed pull requests for a team of {t}','Kept the site working across browsers and phones'],
+ 'QA engineer':['Paired with developers to add tests before merging','Wrote release notes for each sprint','Reduced escaped defects by {p}% with release checklists']};
+const EDUR={'Software engineer':['B.Tech Computer Science','B.E. Information Technology','MCA','B.Sc Computer Science'],'AI/ML engineer':['M.Tech Data Science','B.Tech Computer Science','M.Sc Statistics','M.Tech Artificial Intelligence'],'Data analyst':['B.Com, Business Analytics diploma','M.Sc Statistics','BBA','B.Sc Mathematics'],'DevOps engineer':['B.Tech Computer Science','B.E. Information Technology','B.Tech Electronics','Diploma in Network Engineering'],'Frontend developer':['B.Sc Computer Science','BCA','B.Tech Computer Science','B.Des Interaction Design'],'QA engineer':['B.Sc Computer Science','BCA','B.Tech Electronics','B.E. Information Technology']};
+const num=t=>t.replace('{n}',()=>2+Math.floor(rnd()*40)).replace('{p}',()=>8+Math.floor(rnd()*30)).replace('{t}',()=>3+Math.floor(rnd()*8)).replace('{a}',()=>14+Math.floor(rnd()*25)).replace('{b}',()=>4+Math.floor(rnd()*8)).replace('{l}',()=>84+Math.floor(rnd()*14));
+const PROJS={
+ 'Software engineer':['Expense tracker web app with user login and monthly reports','Chat service prototype with websockets'],
+ 'AI/ML engineer':['Resume screening classifier trained on public job data','Image classifier for crop disease from phone photos'],
+ 'Data analyst':['Analysis of city bus ridership before and after a fare change','Football player performance dashboard'],
+ 'DevOps engineer':['Home lab cluster running a personal blog and monitoring stack','Scripts to back up and restore a small company file server'],
+ 'Frontend developer':['Recipe finder single-page app','Portfolio site with dark mode and animations'],
+ 'QA engineer':['Test plan and bug report set for an open-source note app','Automated checks for a public weather API']};
 const CERT={'AI/ML engineer':'TensorFlow Developer Certificate','DevOps engineer':'Certified Kubernetes Administrator (CKA)','Software engineer':'AWS Certified Developer – Associate','Data analyst':'Microsoft Power BI Data Analyst (PL-300)','Frontend developer':'Meta Front-End Developer Certificate','QA engineer':'ISTQB Foundation Level'};
+const rl=r=>/^(AI|QA|DevOps)/.test(r)?r:r[0].toLowerCase()+r.slice(1);
+const SUMS=[
+ (c,y,s)=>`${y?c.role+' with '+y+' years of experience':'Recent graduate looking for a first '+rl(c.role)+' role'}. Most of my work has been with ${s[0]}${s[1]?' and '+s[1]:''}.`,
+ (c,y,s)=>`I build and support ${({'Software engineer':'backend systems','AI/ML engineer':'machine learning features','Data analyst':'reports and dashboards','DevOps engineer':'cloud infrastructure','Frontend developer':'web interfaces','QA engineer':'test suites'})[c.role]||'software'}${y?' and have done so for '+y+' years':''}. I like clear requirements and short feedback loops.`,
+ (c,y,s)=>`${y>=6?'Senior':y>=2?'Experienced':'Junior'} ${rl(c.role)}. Strongest in ${s.slice(0,2).join(' and ')||'problem solving'}; currently learning ${s[2]||'new tools'}.`,
+ (c,y,s)=>`Hands-on ${rl(c.role)}${y?` (${y} yrs)`:''} who has worked in ${pick(['fintech','retail','healthcare','logistics','telecom','e-commerce'])}. Looking for a team that ships often.`];
 function makeResume(c){
- const pr=PROJ[c.role]||PROJ['Software engineer'];const yr=today.getFullYear();
- const jobs=c.exp>0?(c.exp>=4?[[c.role.replace(/^./,m=>m.toUpperCase()),pick(COS),yr-2,'Present'],['Junior '+c.role.toLowerCase(),pick(COS),yr-c.exp,yr-2]]:[[c.role.replace(/^./,m=>m.toUpperCase()),pick(COS),yr-c.exp,'Present']]):[];
- return `${c.name.toUpperCase()}
-${c.role} · ${c.loc}${c.reloc?' · open to relocation':''}
-${c.email} · ${c.phone}
+ const yr=today.getFullYear(),role=GEN[c.role]?c.role:'Software engineer';
+ const sk=[...c.skills];
+ const mention=sample(sk,Math.max(1,Math.round(sk.length*(.35+rnd()*.45))));
+ const pool=mention.filter(x=>SKB[x]);
+ const titleFor=y=>{const p=y<2?pick(['Junior ','Associate ','Trainee ']):y>=8?pick(['Lead ','Senior ']):y>=5?'Senior ':'';return p?p+rl(c.role):c.role};
+ let jobs=[];let left=c.exp,end=yr;const orgs=sample(ORGS,3);
+ while(left>0&&jobs.length<3){const span=jobs.length===2?left:Math.min(left,1+Math.floor(rnd()*4));const start=end-span;jobs.push({y:c.exp-(yr-end),o:orgs[jobs.length],from:start,to:jobs.length?end:'Present',n:2+Math.floor(rnd()*2)});left-=span;end=start-(rnd()<.15?1:0)}
+ const gen=sample(GEN[role],3);
+ const line=()=>pool.length&&rnd()<.8?num(pick(SKB[pool.shift()])):num(gen.length?gen.shift():pick(GEN[role]));
+ const exps=jobs.map(j=>`${titleFor(j.y)}, ${j.o}, ${j.from} to ${j.to}\n`+Array.from({length:j.n},()=>'- '+line()).join('\n')).join('\n\n');
+ const edu=`${c.edu}, ${pick(UNIS)}, ${yr-c.exp-(rnd()<.3?1:0)}`;
+ const proj=c.exp<3||rnd()<.4?`\n\nPROJECTS\n- ${pick(PROJS[role])}${pool.length?', built with '+pool.splice(0,2).join(' and '):''}`:'';
+ return `${c.name}
+${c.role}, ${c.loc}${c.reloc?' (open to relocation)':''}
+${c.email} | ${c.phone}
 
-PROFESSIONAL SUMMARY
-${c.exp?`${c.role} with ${c.exp} year${c.exp>1?'s':''} of experience`:'Graduate '+c.role.toLowerCase()} working with ${c.skills.slice(0,3).join(', ')}. Comfortable owning work end to end, from requirements to production.
+SUMMARY
+${pick(SUMS)(c,c.exp,mention)}
 
-CORE SKILLS
-${c.skills.join(' · ')}
+${rnd()<.5?'SKILLS':'TECHNICAL SKILLS'}
+${(rnd()<.5?sk:sample(sk,sk.length)).join(', ')}
 
 EXPERIENCE
-${jobs.length?jobs.map((j,i)=>`${j[0]} — ${j[1]} (${j[2]}–${j[3]})
-• ${pr[i%pr.length]}
-• Worked daily with ${c.skills.slice(i+1,i+4).join(', ')}`).join('\n\n'):`Intern — ${pick(COS)} (${yr}, 6 months)
-• ${pr[0]}`}
-
-PROJECTS
-• ${pr[2]}
+${exps||`Intern, ${pick(ORGS)}, ${yr} (${3+Math.floor(rnd()*4)} months)\n- ${line()}`}${proj}
 
 EDUCATION
-${c.edu}${rnd()<.5&&CERT[c.role]?`\n\nCERTIFICATIONS\n${CERT[c.role]}`:''}`;
+${edu}${rnd()<.35&&CERT[role]?`\n\nCERTIFICATIONS\n${CERT[role]}`:''}`;
 }
 function seedData(){
  seed=7;const out=[];const names=new Set();
@@ -635,7 +725,7 @@ function seedData(){
   const exp=Math.floor(rnd()**1.3*11);
   const r2=rnd();const ago=r2<.62?Math.floor(rnd()*55):r2<.78?60+Math.floor(rnd()*28):r2<.88?95+Math.floor(rnd()*120):Math.floor(rnd()*80);
   const status=r2>=.88?'placed':'active';
-  const c={id:'c'+(out.length+1),name,email:name.toLowerCase().replace(' ','.')+'@example.com',phone:'555-01'+String(10+out.length%90),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.45,role:r,exp,skills:[...new Set(skills)],edu:pick(EDU),lastActive:today-ago*DAY,status};
+  const c={id:'c'+(out.length+1),name,email:name.toLowerCase().replace(' ','.')+'@example.com',phone:'555-01'+String(10+out.length%90),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.45,role:r,exp,skills:[...new Set(skills)],edu:pick(EDUR[r]),lastActive:today-ago*DAY,status};
   if(status==='placed')c.placedAt=pick(PRESETS).co;
   c.resume=makeResume(c);out.push(c);
  }});
@@ -655,7 +745,7 @@ const STAFF=[{role:'recruiter',email:'hr@kairolabs.example',name:'Rania Haddad',
 const LIVE=['shortlisted','interview','offered'];
 const STEPS=['shortlisted','interview','offered','placed'];
 const SL={shortlisted:'Shortlisted',interview:'Interview',offered:'Offer sent',placed:'Placed',declined:'Offer declined',withdrawn:'No longer available',closed:'Closed'};
-const SEG=[['skill','Must-have skills',45],['exp','Experience',20],['kw','Description keywords',20],['nice','Nice-to-have skills',10],['loc','Location',5]];
+const SEG=[['skill','Must-have skills',40],['exp','Experience',20],['kw','Description keywords',25],['nice','Nice-to-have skills',10],['loc','Location',5]];
 const SEGC={skill:'var(--s1)',exp:'var(--s2)',kw:'var(--s3)',nice:'var(--s4)',loc:'var(--s5)'};
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -676,19 +766,27 @@ function stageEmit(st,c,j,at){const t=STXT[st](c,j);emit({cid:c.id,jid:j.id,co:j
 /* ================= scoring ================= */
 const STOP=new Set('and or the a an to of in for with on at by as is are be we you our your will from this that using use build run own take part strong required large production work across into about'.split(' '));
 function terms(text){return [...new Set((text.toLowerCase().match(/[a-z][a-z0-9.+#/-]{1,}/g)||[]).filter(w=>!STOP.has(w)&&w.length>2))]}
-function has(c,skill){if(c.skills.map(norm).includes(skill))return true;return (' '+(c.resume||'').toLowerCase()+' ').includes(skill)}
+const BODY=new Map();
+function body(c){const r=c.resume||'';const k=c.id+'|'+r.length;let v=BODY.get(k);if(v===undefined){const L=r.toLowerCase().split('\n');const i=L.findIndex(l=>/^\s*(technical |core |key )?skills\b/.test(l));if(i>=0)L.splice(i,2);v=' '+L.join(' ')+' ';BODY.set(k,v)}return v}
+const wordIn=(t,w)=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.+*?^$()[\]{}|\\/]/g,'\\$&')+'([^a-z0-9]|$)').test(t);
+// evidence: used in work history = 1, only listed under skills = 0.5
+function evid(c,s){const b=wordIn(body(c),s),l=c.skills.includes(s);return b?1:l?.5:0}
 function score(c,j,T){
- const reqHit=j.req.filter(s=>has(c,s)),reqMiss=j.req.filter(s=>!has(c,s)),niceHit=j.nice.filter(s=>has(c,s));
- const skill=j.req.length?reqHit.length/j.req.length:1,nice=j.nice.length?niceHit.length/j.nice.length:0;
- const exp=j.exp?Math.min(1,c.exp/j.exp):1;
- const rt=(c.resume||'').toLowerCase()+' '+c.skills.join(' ');
- const kw=T.length?T.filter(t=>rt.includes(t)).length/T.length:0;
- const loc=j.loc==='Any'||c.loc===j.loc||c.reloc||j.loc==='Remote'?1:0;
- const parts={skill:skill*45,exp:exp*20,kw:Math.min(1,kw*2.4)*20,nice:nice*10,loc:loc*5};
- return {c,total:Math.round(Object.values(parts).reduce((a,b)=>a+b,0)),parts,reqHit,reqMiss,niceHit};
+ const req=j.req.map(s=>[s,evid(c,s)]),nice=j.nice.map(s=>[s,evid(c,s)]);
+ const reqHit=req.filter(x=>x[1]===1).map(x=>x[0]),reqWeak=req.filter(x=>x[1]===.5).map(x=>x[0]),reqMiss=req.filter(x=>!x[1]).map(x=>x[0]);
+ const niceHit=nice.filter(x=>x[1]).map(x=>x[0]);
+ const avg=a=>a.length?a.reduce((t,x)=>t+x[1],0)/a.length:1;
+ const m=j.exp,e=c.exp;
+ const exp=!m?1:e<m?Math.max(.2,.85*e/m):e<=m+6?1:.8;
+ const txt=body(c)+' '+c.skills.join(' ');
+ const kw=T.length?T.filter(t=>txt.includes(t)).length/T.length:0;
+ const loc=j.loc==='Any'||j.loc==='Remote'||c.loc===j.loc?1:c.reloc?.6:0;
+ const parts={skill:avg(req)*40,exp:exp*20,kw:Math.min(1,kw/.55)*25,nice:(nice.length?avg(nice):0)*10,loc:loc*5};
+ return {c,total:Math.round(Object.values(parts).reduce((a,b)=>a+b,0)),parts,reqHit,reqWeak,reqMiss,niceHit,kwPct:Math.round(kw*100)};
 }
 function rankJob(j){const T=terms(j.desc+' '+j.title);return S.db.filter(c=>c.status==='active').map(c=>score(c,j,T)).sort((a,b)=>b.total-a.total||b.c.lastActive-a.c.lastActive)}
 function bar(p){return `<span class="sbar" role="img" aria-label="${SEG.map(([k,l])=>`${l} ${Math.round(p[k])}`).join(', ')}">${SEG.map(([k,l])=>`<i class="s-${k}" style="width:${p[k]}%" title="${l}: ${Math.round(p[k])}"></i>`).join('')}</span>`}
+const chips=r=>r.reqHit.map(s=>`<span class="chip hit" title="Used in work experience">${esc(s)}</span>`).join('')+r.reqWeak.map(s=>`<span class="chip weak" title="Listed under skills, not shown in work experience">${esc(s)}</span>`).join('')+r.reqMiss.map(s=>`<span class="chip miss" title="Not found">${esc(s)}</span>`).join('');
 const scoreEl=r=>`<div class="score${r.total<50?' vlo':r.total<70?' lo':''}"><b>${r.total}</b>${bar(r.parts)}</div>`;
 const legend=()=>SEG.map(([k,l,w])=>`<span><i style="background:${SEGC[k]}"></i>${l} ${w}</span>`).join('');
 
@@ -797,7 +895,7 @@ function pub(v,role,mode){document.body.dataset.pub=v;
  if(v==='login'){lRole=role||lRole;lMode=mode||'in';renderLogin();window.scrollTo(0,0);setTimeout(()=>$('#lEmail').focus(),50)}else window.scrollTo(0,0)}
 function renderSite(){const j=jobOf('j2');const r=rankJob(j).slice(0,5);
  $('#mTitle').textContent=`${j.title}, ${j.n} openings`;
- $('#mRows').innerHTML=r.map((x,i)=>`<div class="mrow"><span class="rk">${i+1}</span><div><b>${esc(x.c.name)}</b><small>${x.c.exp} yrs, ${esc(x.c.loc)}, ${x.reqHit.length} of ${j.req.length} must-haves</small></div>${scoreEl(x)}</div>`).join('');
+ $('#mRows').innerHTML=r.map((x,i)=>`<div class="mrow"><span class="rk">${i+1}</span><div><b>${esc(x.c.name)}</b><small>${x.c.exp} yrs, ${esc(x.c.loc)}, ${x.reqHit.length+x.reqWeak.length} of ${j.req.length} must-haves</small></div>${scoreEl(x)}</div>`).join('');
  $('#mLeg').innerHTML=legend();
  const ex=[['Kairo Labs sent Asha Varghese an offer for AI/ML engineer.','Agency','2 min ago',1],['Omar Saleh updated his resume. Nimbus Fintech has him at interview.','Recruiter','1 h ago',1],['Layla Khalil accepted another offer and is no longer available for Frontend developer.','Recruiter','yesterday',0],['Your profile has been inactive for 62 days. Check in to stay listed.','Candidate','3 d ago',0]];
  $('#demoFeed').innerHTML=ex.map(([t,k,w,n])=>`<li class="${n?'new':''}"><span class="u"></span><div><p>${t}</p><div class="k">Seen by: ${k}</div></div><time>${w}</time></li>`).join('');
@@ -921,13 +1019,14 @@ function renderResults(){const j=jobOf(curJob);
    <button class="btn quiet sm" type="button" id="copyCsv">Copy as CSV</button>
    <div class="legend">${legend()}</div>
   </div>
+  <div class="legend" style="margin:-2px 0 12px"><span><span class="chip hit" style="margin:0">skill</span> used in past work, full marks</span><span><span class="chip weak" style="margin:0">skill</span> only listed, half marks</span><span><span class="chip miss" style="margin:0">skill</span> not found</span></div>
   ${shown.length?`<ol class="rows">${shown.map((r,i)=>row(r,i,pin.get(r.c.id),j)+(showAll&&i===n-1&&list.length>n?`<li class="cut">Shortlist cutoff: ${n} openings</li>`:'')).join('')}</ol>`:'<div class="panel empty"><b>No one at this score yet</b>Lower the minimum score to see more people.</div>'}`;
 }
 function row(r,i,p,j){const c=r.c,d=days(c.lastActive);
  return `<li class="row" data-open="${esc(c.id)}" data-jid="${esc(j.id)}" tabindex="0">
   <span class="rk">${i+1}</span>
   <div class="who"><b>${esc(c.name)}</b><small>${c.exp} yrs, ${esc(c.loc)}${c.reloc?', will relocate':''}, joins ${esc((c.notice||'30 days').toLowerCase())}</small>${d>=60?`<div class="fresh">Last active ${d} days ago</div>`:''}</div>
-  <div class="chips">${r.reqHit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}${r.niceHit.slice(0,3).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+  <div class="chips">${chips(r)}${r.niceHit.slice(0,3).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
   ${scoreEl(r)}
   <div class="act">${p?`<span class="st st-${p.stage}">${SL[p.stage]}</span>`:`<button class="btn quiet sm" type="button" data-sl="${esc(c.id)}">Shortlist</button>`}</div>
  </li>`}
@@ -1057,7 +1156,7 @@ drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
 $('#bReadPaste').addEventListener('click',()=>{const t=$('#bPaste').value.trim();if(!t){toast('Paste a resume first.');return}staged.push(parseResume(t,'pasted'));$('#bPaste').value='';renderStaged()});
 $('#bSample').addEventListener('click',()=>{
  const sd=seed;seed=99+staged.length;const rn=Object.keys(ROLES);const out=[];
- for(let k=0;k<22;k++){const r=pick(rn),R2=ROLES[r];const c={name:pick(FIRST)+' '+pick(LAST),role:r,exp:Math.floor(rnd()*9),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.4,skills:[...sample(R2.core,Math.max(2,Math.round(R2.core.length*(.5+rnd()*.5)))),...sample(R2.extra,1+Math.floor(rnd()*4))],edu:pick(EDU)};
+ for(let k=0;k<22;k++){const r=pick(rn),R2=ROLES[r];const c={name:pick(FIRST)+' '+pick(LAST),role:r,exp:Math.floor(rnd()*9),loc:pick(CITIES.slice(0,7)),reloc:rnd()<.4,skills:[...sample(R2.core,Math.max(2,Math.round(R2.core.length*(.5+rnd()*.5)))),...sample(R2.extra,1+Math.floor(rnd()*4))],edu:pick(EDUR[r])};
   c.email=c.name.toLowerCase().replace(' ','.')+(k+staged.length)+'@example.com';c.phone='555-02'+String(10+k);out.push(parseResume(makeResume(c),c.name+'.txt'))}
  S.db.filter(c=>c.status==='active').slice(20,23).forEach(c=>{const x={...c,skills:[...c.skills,'docker']};out.push(parseResume(makeResume(x),c.name+'.txt'))});
  seed=sd;staged=staged.concat(out);renderStaged();toast('25 sample resumes read. 3 match people already in the pool.')});
@@ -1099,7 +1198,7 @@ function openCand(id,jid,keep){const c=cand(id);if(!c)return;dwCid=id;dwJid=jid|
  <div class="dw-b">
   ${r?`<div class="score" style="grid-template-columns:48px 1fr"><b style="font-size:30px">${r.total}</b>${bar(r.parts)}</div><p class="hint" style="margin:6px 0 14px">ATS score for ${esc(j.title)} at ${esc(j.co)}</p>
    <div class="brk">${SEG.map(([k,l,w])=>`<div><span>${l}</span><span class="t"><i style="width:${r.parts[k]/w*100}%;background:${SEGC[k]}"></i></span><em>${Math.round(r.parts[k])}/${w}</em></div>`).join('')}</div>
-   <div style="margin-top:12px">${r.reqHit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join('')}${r.reqMiss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')}</div>`:''}
+   <div style="margin-top:12px">${chips(r)}</div>`:''}
   ${acts?`<div class="dw-acts">${acts}</div>`:''}
   <h3>Details</h3>
   <dl class="kv"><dt>Role</dt><dd>${esc(c.role||'Not set')}, ${c.exp} yrs</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone||'None')}</dd><dt>City</dt><dd>${esc(c.loc)}${c.reloc?', will relocate':''}</dd><dt>Available</dt><dd>${esc(c.notice||'30 days')}</dd><dt>Education</dt><dd>${esc(c.edu||'None')}</dd><dt>Last active</dt><dd>${fmt(c.lastActive)}, ${days(c.lastActive)?days(c.lastActive)+' days ago':'today'}</dd>${me.role==='agency'?`<dt>Source</dt><dd>${c.source==='self'?'Self-registered':'Agency upload'}</dd><dt>Account</dt><dd>${acctLabel(c)}${!hasAccount(c)&&c.invited?`, invited ${fmt(c.invited)}`:''}</dd>`:''}${c.status==='placed'?`<dt>Placed at</dt><dd>${esc(c.placedAt)}</dd>`:''}</dl>
