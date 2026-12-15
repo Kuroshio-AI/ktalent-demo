@@ -23,8 +23,7 @@ h1,h2,h3,h4,p{margin:0}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .num,b.n{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-#site,#login,#app{display:none}
-body[data-pub=home]:not([data-auth]) #site{display:block}
+#login,#app{display:none}
 body[data-pub=login]:not([data-auth]) #login{display:grid}
 body[data-auth] #app{display:grid}
 
@@ -84,67 +83,18 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
 
-/* ===== public site ===== */
-.snav{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
-.snav .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+/* ===== logo ===== */
 .logo{display:flex;align-items:baseline;gap:10px;background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .logo b{font-weight:700;letter-spacing:.06em;font-size:16px}
 .logo span{font-size:13px;opacity:.75;padding-left:10px;border-left:1px solid rgba(255,255,255,.35)}
-.snav .links{display:flex;gap:22px;margin-left:auto}
-.snav .links button{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;font-size:14px;padding:6px 0}
-.snav .links button:hover{opacity:1}
-.hero{background:var(--deep);color:#fff;position:relative;overflow:hidden}
-.hero svg.cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:88px}
-.hero h1{font-size:clamp(40px,5.2vw,68px);line-height:1;letter-spacing:-.035em;font-weight:700;max-width:12ch}
-.hero p.lede{margin-top:22px;font-size:18px;line-height:1.55;color:#C9D7EE;max-width:46ch}
-.hero .acts{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
-.mock{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
-.mock-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line2);padding-bottom:12px;margin-bottom:6px}
-.mock-h b{font-size:15px}.mock-h span{font-size:13px;color:var(--mute)}
-.mrow{display:grid;grid-template-columns:20px 1fr 150px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
-.mrow:last-of-type{border-bottom:0}
-.mrow .rk{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.mrow small{display:block;color:var(--mute);font-size:12.5px}
-.mock .legend{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
-.sec{padding:96px 0}
-.sec h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.025em;line-height:1.1;font-weight:700;max-width:22ch}
-.sec .sub{margin-top:14px;color:var(--mute);font-size:17px;max-width:60ch}
-.desks{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border-top:2px solid var(--ink)}
-.desk{padding:26px 28px 8px 0}
-.desk+.desk{padding-left:28px;border-left:1px solid var(--line)}
-.desk h3{font-size:20px;letter-spacing:-.01em}
-.desk ul{margin:14px 0 20px;padding:0;list-style:none;color:var(--mute)}
-.desk li{padding:7px 0;border-bottom:1px solid var(--line2);font-size:14.5px}
-.anat{margin-top:44px;background:var(--surface);border-radius:14px;padding:32px}
-.anat .big{height:22px;border-radius:6px}
-.anat-k{display:grid;grid-template-columns:40fr 20fr 25fr 10fr 5fr;margin-top:14px}
-.anat-k div{padding-right:10px;font-size:13.5px;border-left:1px solid var(--line);padding-left:10px}
-.anat-k div:first-child{border-left:0;padding-left:0}
-.anat-k b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.anat-k span{color:var(--mute);display:block}
-.timeline{display:grid;grid-template-columns:62fr 28fr 10fr;margin-top:44px}
-.timeline div{padding:16px 16px 0 0;border-top:6px solid}
-.timeline div:nth-child(1){border-color:var(--ok)}.timeline div:nth-child(2){border-color:#D99A2B}.timeline div:nth-child(3){border-color:#9a9a9a}
-.timeline b{display:block;font-size:15px}.timeline span{color:var(--mute);font-size:14px}
-.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
-.demo-feed{background:var(--surface);border-radius:14px;padding:8px 22px}
-.band{background:var(--blue);color:#fff;padding:72px 0}
-.band .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
-.band h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;max-width:20ch}
-.sfoot{padding:28px 0;color:var(--mute);font-size:13px}
-.sfoot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
 /* ===== login ===== */
-#login{min-height:100vh;grid-template-columns:1fr 1fr}
-.l-side{background:var(--deep);color:#fff;padding:36px 48px;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.l-side svg.cur{position:absolute;inset:0;width:100%;height:100%}
-.l-side .copy{position:relative;margin:auto 0}
-.l-side h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.03em;line-height:1.05;max-width:14ch}
-.l-side p{margin-top:16px;color:#C9D7EE;max-width:42ch;font-size:16px}
+#login{min-height:100vh;grid-template-columns:1fr;background:var(--deep)}
 .l-main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
-.l-card{width:100%;max-width:420px}
+.l-card{width:100%;max-width:440px;background:var(--paper);border-radius:16px;padding:32px 32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.l-logo{display:flex;align-items:baseline;gap:10px;color:var(--deep);margin-bottom:22px}
+.l-logo b{font-weight:700;letter-spacing:.06em;font-size:16px}
+.l-logo span{font-size:13px;color:var(--mute);padding-left:10px;border-left:1px solid var(--line)}
+.l-new{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .l-card h2{font-size:28px;letter-spacing:-.02em}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#DEDCD7;border-radius:10px;padding:4px;margin:22px 0 20px}
 .seg button{border:0;background:none;border-radius:7px;padding:8px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
@@ -153,6 +103,7 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .inbox small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:6px}
 .inbox .code{font-size:24px;font-weight:700;letter-spacing:.3em;font-variant-numeric:tabular-nums;color:var(--deep);margin:4px 0 8px}
 #lSwitch{margin-top:12px;display:flex;gap:6px 14px;flex-wrap:wrap}
+#lSwitch:empty,#lErr:empty{display:none}
 .demo{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
 .demo h3{font-size:14px;margin-bottom:4px}
 .demo-acc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left}
@@ -347,14 +298,10 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
  .side .me{display:none}
  .top{position:static;padding:14px 16px;flex-wrap:wrap}
  .content{padding:18px 16px 48px}
- .hero .wrap,.split,.bulk,#login{grid-template-columns:1fr}
- .l-side{padding:24px;min-height:220px}
- .desks{grid-template-columns:1fr}.desk+.desk{padding-left:0;border-left:0;border-top:1px solid var(--line)}
- .snav .links{display:none}
+ .bulk{grid-template-columns:1fr}
  .sum{grid-template-columns:repeat(2,1fr)}.sum button:nth-child(odd){border-left:0}.sum button{border-top:1px solid var(--line2)}
  .pair{grid-template-columns:1fr}.pair>div+div{border-left:0;border-top:1px solid var(--line2)}
  .grid2{grid-template-columns:1fr}
- .anat-k{grid-template-columns:1fr 1fr}.anat-k div{border-left:0;padding-left:0;margin-bottom:10px}
  .tbl .hide-m{display:none}
 }
 @container (max-width:880px){.row{grid-template-columns:30px minmax(0,1fr) 170px;grid-template-areas:"rk who sc" "rk chips act";row-gap:8px}.row .rk{grid-area:rk;align-self:start}.row .who{grid-area:who}.row .chips{grid-area:chips}.row .score{grid-area:sc}.row .act{grid-area:act;align-self:start}}
@@ -362,87 +309,14 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body data-pub="home">
+<body data-pub="login">
 
 <!-- ================= PUBLIC SITE ================= -->
-<div id="site">
- <header class="snav"><div class="wrap">
-  <button class="logo" type="button" data-go="top"><b>KUROSHIO AI</b><span>KTalent</span></button>
-  <div class="links"><button type="button" data-go="desks">Who it's for</button><button type="button" data-go="score">How ranking works</button><button type="button" data-go="updates">Updates</button></div>
-  <button class="btn quiet sm" type="button" data-login="recruiter" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">Sign in</button>
- </div></header>
-
- <section class="hero on-deep" id="s-top">
-  <svg class="cur" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#8FB8FF" stroke-width="1.2"><path opacity=".22" d="M0 420C200 360 340 470 560 410S920 300 1200 360"/><path opacity=".16" d="M0 460C220 400 360 510 580 450S940 340 1200 400"/><path opacity=".12" d="M0 500C240 440 380 550 600 490S960 380 1200 440"/><path opacity=".09" d="M0 540C260 480 400 590 620 530S980 420 1200 480"/></g></svg>
-  <div class="wrap">
-   <div>
-    <h1>Fifty engineers needed. A ranked shortlist in one click.</h1>
-    <p class="lede">KTalent is the placement desk for agencies. Candidates keep their profiles current, the agency keeps the pool clean, and recruiters get an ATS-ranked shortlist with a pipeline that tells everyone what changed.</p>
-    <div class="acts"><button class="btn primary" type="button" data-login="recruiter">Try the recruiter portal</button><button class="btn quiet" type="button" data-login="candidate" data-mode="up">Join as a candidate</button></div>
-   </div>
-   <div class="mock" aria-label="Example ranked shortlist">
-    <div class="mock-h"><b id="mTitle">AI/ML engineer, 50 openings</b><span>ATS score</span></div>
-    <div id="mRows"></div>
-    <div class="legend" id="mLeg"></div>
-   </div>
-  </div>
- </section>
-
- <section class="sec" id="s-desks"><div class="wrap">
-  <h2>Three desks, one talent pool.</h2>
-  <p class="sub">Each person signs in to the part they need. Every change one of them makes shows up for the others.</p>
-  <div class="desks">
-   <div class="desk"><h3>Candidates</h3><ul><li>Upload a resume or claim the profile the agency made</li><li>Follow each application from shortlist to offer</li><li>Accept or decline offers in one place</li><li>One click keeps the profile active</li></ul><button class="btn quiet" type="button" data-login="candidate" data-mode="up">Create a candidate account</button></div>
-   <div class="desk"><h3>Placement agency</h3><ul><li>Bulk-upload hundreds of resumes at once</li><li>Catch duplicates before they reach a client</li><li>Mark placements and clear inactive profiles</li><li>See every update across clients</li></ul><button class="btn quiet" type="button" data-login="agency">Open the agency console</button></div>
-   <div class="desk"><h3>Recruiters</h3><ul><li>Describe the role and the headcount</li><li>Get every active candidate ranked by ATS score</li><li>Move people through shortlist, interview and offer</li><li>Hear when a candidate updates, accepts or drops out</li></ul><button class="btn quiet" type="button" data-login="recruiter">Open the recruiter portal</button></div>
-  </div>
- </div></section>
-
- <section class="sec" id="s-score" style="padding-top:0"><div class="wrap">
-  <h2>How a score is built.</h2>
-  <p class="sub">Every candidate gets 100 points across five checks. The bar shows where each point came from, so a recruiter can see why someone ranks where they do.</p>
-  <div class="anat">
-   <span class="sbar big"><i class="s-skill" style="width:40%"></i><i class="s-exp" style="width:20%"></i><i class="s-kw" style="width:25%"></i><i class="s-nice" style="width:10%"></i><i class="s-loc" style="width:5%"></i></span>
-   <div class="anat-k">
-    <div><b>40</b><span>Must-have skills. Full marks when used in past work, half when only listed</span></div>
-    <div><b>20</b><span>Experience. Full marks from the minimum up to six years above it</span></div>
-    <div><b>25</b><span>Words from the job description found in the resume</span></div>
-    <div><b>10</b><span>Nice-to-have skills</span></div>
-    <div><b>5</b><span>Same city or remote. Part marks if willing to relocate</span></div>
-   </div>
-  </div>
- </div></section>
-
- <section class="sec" id="s-updates" style="padding-top:0"><div class="wrap split">
-  <div>
-   <h2>Nobody chases anyone for news.</h2>
-   <p class="sub">A shortlist, an interview, an offer, a new resume, a placement elsewhere: each one becomes an update for the people it concerns.</p>
-   <div class="timeline">
-    <div><b>Active, 0 to 60 days</b><span>Shown to recruiters</span></div>
-    <div><b>60 to 90 days</b><span>Reminder to check in</span></div>
-    <div><b>90+</b><span>Leaves the pool</span></div>
-   </div>
-  </div>
-  <div class="demo-feed"><ul class="feed" id="demoFeed"></ul></div>
- </div></section>
-
- <section class="band on-deep"><div class="wrap">
-  <h2>See it with a live pool of sample candidates.</h2>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-login="recruiter">Recruiter demo</button><button class="btn quiet" type="button" data-login="agency">Agency demo</button><button class="btn quiet" type="button" data-login="candidate">Candidate demo</button></div>
- </div></section>
- <footer class="sfoot"><div class="wrap"><span>KTalent by Kuroshio AI</span><span>Demo build. Sample data is stored in this browser only.</span></div></footer>
-</div>
-
-<!-- ================= LOGIN ================= -->
 <div id="login">
- <div class="l-side">
-  <svg class="cur" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#8FB8FF" stroke-width="1.2"><path opacity=".2" d="M0 560C120 500 240 620 360 560S520 470 600 500"/><path opacity=".14" d="M0 610C130 550 250 670 370 610S530 520 600 550"/><path opacity=".1" d="M0 660C140 600 260 720 380 660S540 570 600 600"/></g></svg>
-  <button class="logo" type="button" data-home style="position:relative"><b>KUROSHIO AI</b><span>KTalent</span></button>
-  <div class="copy"><h1 id="lHead">Sign in to your desk.</h1><p id="lSub">Recruiters rank and track candidates, the agency runs the pool, and candidates follow their applications.</p></div>
- </div>
  <div class="l-main"><div class="l-card">
+  <div class="l-logo"><b>KUROSHIO AI</b><span>KTalent</span></div>
   <h2 id="lTitle">Sign in</h2>
-  <div class="seg" id="lRole" role="group" aria-label="Account type"><button type="button" data-r="candidate">Candidate</button><button type="button" data-r="recruiter">Recruiter</button><button type="button" data-r="agency">Agency</button></div>
+  <div class="seg" id="lRole" role="group" aria-label="Sign in as"><button type="button" data-r="recruiter">Recruiter</button><button type="button" data-r="agency">Agency</button><button type="button" data-r="candidate">Student</button></div>
   <form id="lForm" novalidate>
    <div class="fld" id="lNameRow" hidden><label class="f" for="lName">Full name</label><input class="in" id="lName" autocomplete="name"></div>
    <p class="hint" id="lNote" hidden style="margin:8px 0 18px"></p>
@@ -455,8 +329,8 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
   </form>
   <div class="inbox" id="lInbox" hidden></div>
   <p class="hint" id="lSwitch"></p>
+  <p class="l-new" id="lNew">New here? <button class="link" type="button" data-m="up">Create an account</button></p>
   <div class="demo"><h3>Demo accounts</h3><p class="hint" id="lDemoHint">Password for all of them: demo1234</p><div id="lDemo"></div></div>
-  <p style="margin-top:22px"><button class="link" type="button" data-home>Back to the home page</button></p>
  </div></div>
 </div>
 
@@ -911,7 +785,6 @@ document.addEventListener('click',e=>{
  const n=e.target.closest('[data-nav]');if(n&&me){if(n.dataset.nav==='shortlist')rcMode='list';go(n.dataset.nav);return}
  if(e.target.closest('[data-nav-first]')&&me){go(NAV[me.role][0][0]);return}
  const l=e.target.closest('[data-login]');if(l&&!me){pub('login',l.dataset.login,l.dataset.mode);return}
- if(e.target.closest('[data-home]')){pub('home');return}
  const g=e.target.closest('[data-go]');if(g&&!me){const t=$('#s-'+g.dataset.go);t&&t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  const o=e.target.closest('[data-open]');if(o&&me){openCand(o.dataset.open,o.dataset.jid)}
 });
@@ -922,13 +795,6 @@ window.addEventListener('hashchange',()=>{if(me){const h=location.hash.slice(1);
 /* ================= public & login ================= */
 function pub(v,role,mode){document.body.dataset.pub=v;
  if(v==='login'){lRole=role||lRole;lMode=mode||'in';renderLogin();window.scrollTo(0,0);setTimeout(()=>$('#lEmail').focus(),50)}else window.scrollTo(0,0)}
-function renderSite(){const j=jobOf('j2');const r=rankJob(j).slice(0,5);
- $('#mTitle').textContent=`${j.title}, ${j.n} openings`;
- $('#mRows').innerHTML=r.map((x,i)=>`<div class="mrow"><span class="rk">${i+1}</span><div><b>${esc(x.c.name)}</b><small>${x.c.exp} yrs, ${esc(x.c.loc)}, ${x.reqHit.length+x.reqWeak.length} of ${j.req.length} must-haves</small></div>${scoreEl(x)}</div>`).join('');
- $('#mLeg').innerHTML=legend();
- const ex=[['Kairo Labs sent Asha Varghese an offer for AI/ML engineer.','Agency','2 min ago',1],['Omar Saleh updated his resume. Nimbus Fintech has him at interview.','Recruiter','1 h ago',1],['Layla Khalil accepted another offer and is no longer available for Frontend developer.','Recruiter','yesterday',0],['Your profile has been inactive for 62 days. Check in to stay listed.','Candidate','3 d ago',0]];
- $('#demoFeed').innerHTML=ex.map(([t,k,w,n])=>`<li class="${n?'new':''}"><span class="u"></span><div><p>${t}</p><div class="k">Seen by: ${k}</div></div><time>${w}</time></li>`).join('');
-}
 let lRole='recruiter',lMode='in';
 const demoCand=()=>{const p=S.pipe.find(p=>p.stage==='offered'&&p.jid==='j2');const c=p&&cand(p.cid);return c&&c.status==='active'?c:S.db.find(c=>c.status==='active'&&days(c.lastActive)<30)};
 let otp=null;
@@ -937,10 +803,9 @@ function sendCode(email){otp={email,code:String(Math.floor(100000+Math.random()*
 function renderLogin(){
  $$('#lRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===lRole));
  const m=lMode,cand=lRole==='candidate';
- const T={in:'Sign in',up:'Create your candidate account',code:'Sign in with a code',verify:'Check your email',setpw:'Create your password'}[m];
+ const T={in:'Sign in',up:'Create your account',code:'Sign in with a code',verify:'Check your email',setpw:'Create your password'}[m];
  $('#lTitle').textContent=T;
- $('#lHead').textContent=m==='up'?'Join the talent pool.':m==='setpw'?'One last step.':{candidate:'Follow every application.',recruiter:'Find the right people, fast.',agency:'Run the whole pool.'}[lRole];
- $('#lSub').textContent=m==='up'?'If the agency already added your resume, we will send a code to that email so you can take over your profile.':{candidate:'Agency invited you? Sign in with your email and a one-time code, then create a password.',recruiter:'Describe a role, get a ranked shortlist and hear the moment a candidate changes.',agency:'Upload resumes in bulk, merge duplicates, mark placements and see every update.'}[lRole];
+ $('#lNew').hidden=m!=='in';
  $('#lRole').hidden=m!=='in';
  $('#lNameRow').hidden=m!=='up';
  $('#lEmailRow').hidden=m==='verify'||m==='setpw';
@@ -955,15 +820,16 @@ function renderLogin(){
  $('#lInbox').hidden=!(m==='verify'&&otp);
  if(m==='verify'&&otp)$('#lInbox').innerHTML=`<small>Demo inbox. In the live product this arrives by email to ${esc(otp.email)}.</small>Your KTalent sign-in code is<div class="code">${otp.code}</div><button class="link" type="button" id="lFill">Fill in the code</button>`;
  const L=(k,t)=>`<button class="link" type="button" data-m="${k}">${t}</button>`;
- $('#lSwitch').innerHTML=!cand?'':{in:L('code','Sign in with a one-time code')+L('up','Create an account'),up:'Already registered? '+L('in','Sign in')+L('code','Use a one-time code'),code:L('in','Sign in with a password instead'),verify:`<button class="link" type="button" id="lResend">Send a new code</button>`+L('code','Use a different email'),setpw:''}[m];
+ $('#lSwitch').innerHTML=!cand?'':{in:L('code','Sign in with a one-time code'),up:'Already registered? '+L('in','Sign in')+L('code','Use a one-time code'),code:L('in','Sign in with a password instead'),verify:`<button class="link" type="button" id="lResend">Send a new code</button>`+L('code','Use a different email'),setpw:''}[m];
  const d=demoCand(),inv=invitedDemo();
- const acc=cand?[d&&{email:d.email,name:d.name,sub:'Has an offer waiting, signs in with password',go:'Sign in'},inv&&{email:inv.email,name:inv.name,sub:'Uploaded by the agency, no password yet',go:'Get a code',otp:1}].filter(Boolean):STAFF.filter(x=>x.role===lRole).map(x=>({...x,sub:x.role==='agency'?'Agency admin':'Recruiter, '+x.company,go:'Sign in'}));
- $('#lDemo').innerHTML=acc.map(a=>`<button class="demo-acc" type="button" data-e="${esc(a.email)}" ${a.otp?'data-otp="1"':''}><span><b>${esc(a.name)}</b><small>${esc(a.sub)}<br>${esc(a.email)}</small></span><span class="go">${a.go}</span></button>`).join('');
- $('#lDemoHint').textContent=cand?'Password for accounts that have one: demo1234. Invited candidates sign in with a code.':'Password for all of them: demo1234';
+ const acc=cand?[d&&{email:d.email,name:d.name,sub:'Has an offer waiting',go:'Sign in'},inv&&{email:inv.email,name:inv.name,sub:'Invited, no password yet',go:'Get a code',otp:1}].filter(Boolean):STAFF.filter(x=>x.role===lRole).map(x=>({...x,sub:x.role==='agency'?'Agency admin':'Recruiter, '+x.company,go:'Sign in'}));
+ $('#lDemo').innerHTML=acc.map(a=>`<button class="demo-acc" type="button" data-e="${esc(a.email)}" ${a.otp?'data-otp="1"':''}><span><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></span><span class="go">${a.go}</span></button>`).join('');
+ $('#lDemoHint').textContent='Password: demo1234';
  $('.demo').hidden=m!=='in';$('#lErr').textContent='';
 }
 const invitedDemo=()=>S.db.find(c=>c.source==='agency'&&!c.pw&&c.status==='active'&&livePipes(c.id).length);
 $('#lRole').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){lRole=b.dataset.r;lMode='in';renderLogin()}});
+$('#lNew').addEventListener('click',e=>{if(e.target.closest('[data-m]')){lRole='candidate';lMode='up';renderLogin();$('#lName').focus()}});
 $('#lSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){lMode=b.dataset.m;if(lMode!=='verify')otp=lMode==='code'?null:otp;renderLogin();(lMode==='code'||lMode==='in'?$('#lEmail'):$('#lName')).focus()}
  if(e.target.id==='lResend'&&otp){sendCode(otp.email);$('#lCode').value='';renderLogin();toast('A new code is on its way.')}});
 $('#lInbox').addEventListener('click',e=>{if(e.target.id==='lFill'&&otp){$('#lCode').value=otp.code;$('#lCode').focus()}});
@@ -1012,7 +878,7 @@ $('#lForm').addEventListener('submit',e=>{e.preventDefault();
 });
 function login(u,how){me=u;try{sessionStorage.setItem('kt-session',JSON.stringify(u))}catch(e){}$('#lPass').value='';$('#lEmail').value='';enter(true);
  if(how==='new')toast('Account created. Add your resume to join the talent pool.');if(how==='claimed')toast('Account created. The resume the agency uploaded is already in your profile.')}
-function logout(){me=null;view=null;try{sessionStorage.removeItem('kt-session')}catch(e){}document.body.removeAttribute('data-auth');setHash(location.pathname);if($('#drawer').open)$('#drawer').close();renderSite();pub('home')}
+function logout(){me=null;view=null;try{sessionStorage.removeItem('kt-session')}catch(e){}document.body.removeAttribute('data-auth');setHash(location.pathname);if($('#drawer').open)$('#drawer').close();pub('login')}
 function enter(fresh){
  document.body.dataset.auth=me.role;
  $('#meSide').innerHTML=`<b>${esc(me.name)}</b><span>${{candidate:'Candidate',recruiter:'Recruiter, '+esc(me.company),agency:'Agency admin'}[me.role]}</span>`;
@@ -1345,7 +1211,7 @@ $('#appList').addEventListener('click',e=>{const c=myCand();
 
 /* ================= boot ================= */
 const removedNow=cleanup();save();
-renderSite();renderLogin();pub('home');
+renderLogin();pub('login');
 if(me&&(me.role!=='candidate'||myCand()))enter();else me=null;
 }
 </script>
