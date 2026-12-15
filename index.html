@@ -195,10 +195,26 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 
 /* shortlist */
-.sl{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
 #results{container-type:inline-size;min-width:0}
-.brief{position:sticky;top:96px}
-.brief .panel-b{max-height:calc(100vh - 210px);overflow:auto}
+/* recruitments */
+.rc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.rc-tbl td:first-child b{display:block;font-size:15px}
+.rc-tbl .prog{display:flex;gap:6px;flex-wrap:wrap}
+.rc-tbl .prog span{font-size:12.5px;color:var(--mute);background:var(--sunk);border-radius:6px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-tbl .prog span b{color:var(--ink)}
+.rc-tbl .num{font-variant-numeric:tabular-nums}
+.st-open{background:var(--okbg);color:var(--ok)}
+.st-filled{background:var(--tint);color:var(--blue)}
+.st-closedr{background:#ECECEC;color:#6b6b6b}
+.spec{max-width:780px}
+.spec .panel-h{padding:12px 20px}
+.step{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.spec-acts{display:flex;gap:10px;margin-top:8px}
+.rc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.rc-head .meta{color:var(--mute);font-size:13.5px;margin-top:4px}
+.rc-head .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rc-head .link{display:inline-block;margin-bottom:8px}
+.note{margin-top:14px;background:var(--sunk);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--mute)}
 .headline{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.15;font-weight:700}
 .facts{margin-top:8px;color:var(--mute);font-size:14.5px}
 .facts b{color:var(--ink)}
@@ -318,7 +334,6 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1100px){
- .sl{grid-template-columns:1fr}.brief{position:static}.brief .panel-b{max-height:none}
  .cgrid{grid-template-columns:1fr}
  .board{grid-template-columns:repeat(4,240px)}
 }
@@ -462,23 +477,29 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
   </header>
   <div class="content">
 
-   <!-- shortlist -->
+   <!-- shortlist: recruitments history, new recruitment spec, ranked candidates -->
    <section class="view" id="v-shortlist" hidden>
-    <div class="sl">
-     <form class="panel brief" id="jobForm">
-      <div class="panel-h"><h2>Role brief</h2><button class="link" type="button" id="newJob" style="margin-left:auto">New role</button></div>
+    <div id="rcList"></div>
+    <div id="rcSpec" hidden>
+     <form class="panel spec" id="jobForm">
+      <div class="panel-h"><button class="link" type="button" data-rc="list">&larr; All recruitments</button></div>
       <div class="panel-b">
-       <div class="fld"><label class="f" for="jobSel">Open role</label><select class="in" id="jobSel"></select></div>
-       <div class="grid2"><div class="fld"><label class="f" for="jCo">Company</label><input class="in" id="jCo" required></div><div class="fld"><label class="f" for="jN">People needed</label><input class="in num" id="jN" type="number" min="1" max="500"></div></div>
-       <div class="fld"><label class="f" for="jTitle">Job title</label><input class="in" id="jTitle" required></div>
-       <div class="fld"><label class="f" for="jReq">Must-have skills <small>comma separated</small></label><input class="in" id="jReq"></div>
-       <div class="fld"><label class="f" for="jNice">Nice-to-have skills</label><input class="in" id="jNice"></div>
-       <div class="grid2"><div class="fld"><label class="f" for="jExp">Min. years</label><input class="in num" id="jExp" type="number" min="0" max="30"></div><div class="fld"><label class="f" for="jLoc">Location</label><select class="in" id="jLoc"></select></div></div>
-       <div class="fld"><label class="f" for="jDesc">Job description</label><textarea class="in" id="jDesc" rows="6"></textarea></div>
-       <button class="btn primary" type="submit" style="width:100%">Save and rank</button>
-       <p class="hint" style="margin-top:8px">Only active candidates are ranked. Placed and removed profiles are left out.</p>
+       <p class="step" id="specStep">Step 1 of 2</p>
+       <h2 class="headline" id="specH">Role specification</h2>
+       <p class="facts" id="specSub">Describe the role. Every active candidate is then ranked against it by ATS score.</p>
+       <div class="grid2" style="margin-top:20px"><div class="fld"><label class="f" for="jTitle">Job title</label><input class="in" id="jTitle" required placeholder="e.g. AI/ML engineer"></div><div class="fld"><label class="f" for="jCo">Company</label><input class="in" id="jCo" required></div></div>
+       <div class="grid2"><div class="fld"><label class="f" for="jN">People needed</label><input class="in num" id="jN" type="number" min="1" max="500"></div><div class="fld"><label class="f" for="jExp">Min. years of experience</label><input class="in num" id="jExp" type="number" min="0" max="30"></div></div>
+       <div class="fld"><label class="f" for="jReq">Must-have skills <small>comma separated</small></label><input class="in" id="jReq" placeholder="e.g. python, machine learning, pytorch"></div>
+       <div class="fld"><label class="f" for="jNice">Nice-to-have skills <small>comma separated</small></label><input class="in" id="jNice" placeholder="e.g. llm, nlp, mlops"></div>
+       <div class="fld"><label class="f" for="jLoc">Location</label><select class="in" id="jLoc"></select></div>
+       <div class="fld"><label class="f" for="jDesc">Job description</label><textarea class="in" id="jDesc" rows="6" placeholder="What the person will do day to day. Words here are matched against resumes."></textarea></div>
+       <div class="spec-acts"><button class="btn primary" type="submit" id="specGo">Find candidates</button><button class="btn quiet" type="button" data-rc="back">Cancel</button></div>
+       <p class="hint" style="margin-top:10px">Only active candidates are ranked. Placed and removed profiles are left out.</p>
       </div>
      </form>
+    </div>
+    <div id="rcJob" hidden>
+     <div class="rc-head" id="rcHead"></div>
      <div id="results"></div>
     </div>
    </section>
@@ -556,7 +577,7 @@ pre.cv{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const DAY=864e5,KEY='ktalent-demo-v12';
+const DAY=864e5,KEY='ktalent-demo-v13';
 const today=new Date();today.setHours(12,0,0,0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -584,6 +605,10 @@ const PRESETS=[
  {co:'Orbit Retail',title:'Data analyst',n:20,req:'sql, excel, statistics',nice:'power bi, tableau, python, a/b testing',exp:1,loc:'Abu Dhabi',desc:'Own sales dashboards in Power BI or Tableau, write SQL to answer business questions, run A/B testing analysis and present statistics to category managers.'},
  {co:'Stratus Cloud',title:'DevOps engineer',n:15,req:'docker, kubernetes, linux, ci/cd',nice:'terraform, aws, helm, prometheus',exp:3,loc:'Kochi',desc:'Run Kubernetes clusters on AWS, manage infrastructure as code with Terraform and Helm, own CI/CD pipelines in Jenkins and monitoring with Prometheus.'}
 ];
+const PAST=[
+ {co:'Kairo Labs',title:'Data analyst',n:3,req:'sql, excel, statistics',nice:'power bi, python, dashboards',exp:1,loc:'Any',desc:'Build weekly reports and dashboards on model usage for the product team.',ago:150,dur:46,hire:3},
+ {co:'Kairo Labs',title:'Frontend developer',n:4,req:'javascript, react, css',nice:'typescript, testing, accessibility',exp:2,loc:'Trivandrum',desc:'Build the web console for our model training platform.',ago:85,dur:38,hire:2},
+ {co:'Nimbus Fintech',title:'QA engineer',n:5,req:'manual testing, test cases, sql',nice:'selenium, api testing, postman',exp:1,loc:'Dubai',desc:'Test payment flows and write regression suites for the mobile app.',ago:120,dur:40,hire:4}];
 const FIRST=['Aarav','Diya','Rohan','Ananya','Vihaan','Ishita','Arjun','Meera','Kabir','Sneha','Aditya','Priya','Rahul','Kavya','Nikhil','Pooja','Siddharth','Neha','Varun','Aisha','Karthik','Divya','Manish','Riya','Harsh','Tanvi','Sameer','Lakshmi','Farhan','Gauri','Joel','Anjali','Vivek','Nandini','Akash','Shreya','Irfan','Bhavna','Dev','Fathima','Omar','Layla','Yousef','Mariam','Ahmed','Sara','Hassan','Noor'];
 const LAST=['Sharma','Nair','Reddy','Iyer','Patel','Menon','Gupta','Das','Khan','Joseph','Rao','Kulkarni','Bose','Pillai','Singh','Verma','Thomas','Mehta','Shetty','Chatterjee','Haddad','Fernandes','Khalil','Qureshi','Saleh','Pereira'];
 const EDU=['B.Tech Computer Science','B.E. Information Technology','M.Tech Data Science','B.Sc Computer Science','MCA','B.Tech Electronics','M.Sc Statistics','B.Com + Data Analytics diploma'];
@@ -819,7 +844,7 @@ function seedAll(){
  const act=db.filter(c=>c.status==='active'&&days(c.lastActive)<40);
  [act[3],act[9],act[14]].forEach((c,i)=>{const t={...c,id:'dup'+i,email:c.email.replace('@','.work@'),source:'self',skills:c.skills.slice(0,-1),lastActive:Date.now()-(2+i)*DAY,created:Date.now()-(2+i)*DAY};t.resume=makeResume(t);db.push(t)});
  seed=s2;
- S={db,jobs:PRESETS.map((p,i)=>({id:'j'+(i+1),...p,req:list(p.req),nice:list(p.nice)})),pipe:[],ev:[],seen:{}};
+ S={db,jobs:PRESETS.map((p,i)=>({id:'j'+(i+1),...p,req:list(p.req),nice:list(p.nice),created:Date.now()-(12+i*4)*DAY})),pipe:[],ev:[],seen:{}};
  cleanup(true);
  const plan=[['j2',['offered','interview','interview','shortlisted','shortlisted','shortlisted','shortlisted']],['j1',['offered','interview','shortlisted','shortlisted','shortlisted']]];
  const base=Date.now()-9*DAY;
@@ -828,6 +853,10 @@ function seedAll(){
    for(let k=0;k<=upto;k++){stageEmit(STEPS[k],c,j,t);if(k<upto)t+=DAY*(1.5+k)}
    S.pipe.push({id:uid(),cid:c.id,jid,stage:st,at:t,since:base});});
  });
+ // past recruitments, so each client has a history
+ PAST.forEach((x,i)=>{const j={id:'jp'+(i+1),...x,req:list(x.req),nice:list(x.nice),created:Date.now()-x.ago*DAY,closedAt:Date.now()-(x.ago-x.dur)*DAY};delete j.ago;delete j.dur;delete j.hire;S.jobs.push(j);
+  const pool=S.db.filter(c=>c.status==='placed'&&c.role===j.title&&!S.pipe.some(p=>p.cid===c.id));
+  pool.slice(0,x.hire).forEach((c,k)=>{const t=j.closedAt-(k+1)*3*DAY;c.placedAt=j.co;S.pipe.push({id:uid(),cid:c.id,jid:j.id,stage:'placed',at:t,since:j.created});stageEmit('placed',c,j,t)})});
  const iv=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j2');const c=cand(iv.cid),j=jobOf('j2');
  emit({cid:c.id,jid:'j2',co:j.co,r:`${c.name} updated their profile and resume.`,a:`${c.name} updated their profile.`,at:Date.now()-5*36e5});
  const iv2=S.pipe.find(p=>p.stage==='interview'&&p.jid==='j1');if(iv2){const c2=cand(iv2.cid),j1=jobOf('j1');emit({cid:c2.id,jid:'j1',co:j1.co,r:`${c2.name} confirmed they are still available.`,a:`${c2.name} checked in.`,at:Date.now()-26*36e5})}
@@ -856,10 +885,10 @@ const dupPairs=()=>{const out=[],live=S.db.filter(c=>c.status!=='merged');
  return out};
 
 const NAV={
- recruiter:[['shortlist','Shortlist'],['pipeline','Pipeline'],['updates','Updates']],
+ recruiter:[['shortlist','Recruitments'],['pipeline','Pipeline'],['updates','Updates']],
  agency:[['pool','Talent pool'],['bulk','Bulk upload'],['dups','Duplicates'],['shortlist','Client roles'],['pipeline','Pipeline'],['updates','Activity']],
  candidate:[['profile','My profile'],['apps','Applications'],['updates','Updates']]};
-const TITLES={shortlist:['Shortlist','Describe the role and every active candidate is ranked by ATS score.'],pipeline:['Pipeline','Move shortlisted people to interview and offer. Candidates and the agency are told at each step.'],updates:['Updates','Changes from candidates, recruiters and the agency.'],pool:['Talent pool','Every candidate the agency holds, with status and source.'],bulk:['Bulk upload','Add many resumes at once. Profiles that already exist are updated, not copied.'],dups:['Duplicates','Profiles that look like the same person.'],profile:['My profile','Keep it current. Each save tells recruiters who are considering you.'],apps:['Applications','Where you stand with each company.']};
+const TITLES={shortlist:['Recruitments','Start a new recruitment or open a past one to see its ranked candidates.'],pipeline:['Pipeline','Move shortlisted people to interview and offer. Candidates and the agency are told at each step.'],updates:['Updates','Changes from candidates, recruiters and the agency.'],pool:['Talent pool','Every candidate the agency holds, with status and source.'],bulk:['Bulk upload','Add many resumes at once. Profiles that already exist are updated, not copied.'],dups:['Duplicates','Profiles that look like the same person.'],profile:['My profile','Keep it current. Each save tells recruiters who are considering you.'],apps:['Applications','Where you stand with each company.']};
 let view=null;
 function navCounts(){const u=unread();const n={updates:u};
  if(me.role==='agency')n.dups=dupPairs().length;
@@ -879,7 +908,7 @@ function go(v){const ok=NAV[me.role].map(x=>x[0]);if(!ok.includes(v))v=ok[0];vie
  renderNav();window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
- const n=e.target.closest('[data-nav]');if(n&&me){go(n.dataset.nav);return}
+ const n=e.target.closest('[data-nav]');if(n&&me){if(n.dataset.nav==='shortlist')rcMode='list';go(n.dataset.nav);return}
  if(e.target.closest('[data-nav-first]')&&me){go(NAV[me.role][0][0]);return}
  const l=e.target.closest('[data-login]');if(l&&!me){pub('login',l.dataset.login,l.dataset.mode);return}
  if(e.target.closest('[data-home]')){pub('home');return}
@@ -987,35 +1016,69 @@ function logout(){me=null;view=null;try{sessionStorage.removeItem('kt-session')}
 function enter(fresh){
  document.body.dataset.auth=me.role;
  $('#meSide').innerHTML=`<b>${esc(me.name)}</b><span>${{candidate:'Candidate',recruiter:'Recruiter, '+esc(me.company),agency:'Agency admin'}[me.role]}</span>`;
- if(me.role!=='candidate')curJob=myJobs()[0]?.id||null;
+ if(me.role!=='candidate'){curJob=myJobs()[0]?.id||null;rcMode='list'}
  const h=location.hash.slice(1);go(fresh?NAV[me.role][0][0]:h);
 }
 
 /* ================= shortlist ================= */
-let curJob=null,ranked=[],showAll=false,minScore=0;
-function jobOpts(sel){return myJobs().map(j=>`<option value="${j.id}" ${j.id===sel?'selected':''}>${esc(j.title)}${me.role==='agency'?' at '+esc(j.co):''}</option>`).join('')}
+let curJob=null,ranked=[],showAll=false,minScore=0,rcMode='list',arm=null;
+const BLANK=()=>({co:me.role==='recruiter'?me.company:'',title:'',n:10,req:[],nice:[],exp:0,loc:'Any',desc:''});
+const JST={open:'Open',filled:'Filled',closedr:'Closed'};
+function jobStats(j){const ps=S.pipe.filter(p=>p.jid===j.id),n=st=>ps.filter(p=>p.stage===st).length;
+ return {sl:n('shortlisted'),iv:n('interview'),of:n('offered'),hired:n('placed'),live:ps.filter(p=>LIVE.includes(p.stage)).length}}
+function jobState(j){return jobStats(j).hired>=j.n?'filled':j.closedAt?'closedr':'open'}
+function jobOpts(sel){return myJobs().map(j=>`<option value="${j.id}" ${j.id===sel?'selected':''}>${esc(j.title)}${me.role==='agency'?' at '+esc(j.co):''}${j.closedAt?' (closed)':''}</option>`).join('')}
 function fillJob(j){$('#jCo').value=j.co;$('#jTitle').value=j.title;$('#jN').value=j.n;$('#jReq').value=j.req.join(', ');$('#jNice').value=j.nice.join(', ');$('#jExp').value=j.exp;$('#jLoc').value=j.loc;$('#jDesc').value=j.desc;$('#jCo').readOnly=me.role==='recruiter'}
+function rc(mode){rcMode=mode;arm=null;renderShortlist();window.scrollTo(0,0)}
 function renderShortlist(){
- $('#jLoc').innerHTML=['Any',...CITIES].map(c=>`<option>${c}</option>`).join('');
- const jobs=myJobs();if(!jobOf(curJob)||!jobs.some(j=>j.id===curJob))curJob=jobs[0]?.id||null;
- $('#jobSel').innerHTML=jobOpts(curJob)||'<option>No roles yet</option>';
- const j=jobOf(curJob);
- if(j){fillJob(j);ranked=rankJob(j)}else{fillJob({co:me.company||'',title:'',n:10,req:[],nice:[],exp:0,loc:'Any',desc:''});ranked=[]}
- renderResults();
+ if((rcMode==='job'||rcMode==='edit')&&!myJobs().some(j=>j.id===curJob))rcMode='list';
+ $('#rcList').hidden=rcMode!=='list';$('#rcSpec').hidden=rcMode!=='new'&&rcMode!=='edit';$('#rcJob').hidden=rcMode!=='job';
+ if(rcMode==='list')renderRcList();
+ else if(rcMode==='job'){const j=jobOf(curJob);ranked=rankJob(j);renderRcHead(j);renderResults()}
+ else renderSpec();
 }
+function renderRcList(){
+ const jobs=[...myJobs()].sort((a,b)=>(a.closedAt?1:0)-(b.closedAt?1:0)||(b.created||0)-(a.created||0));
+ const open=jobs.filter(j=>!j.closedAt).length,hired=jobs.reduce((n,j)=>n+jobStats(j).hired,0),ag=me.role==='agency';
+ $('#rcList').innerHTML=`<div class="rc-top"><div><h2 class="headline">${jobs.length?`${open} open recruitment${open===1?'':'s'}`:'No recruitments yet'}</h2><p class="facts">${jobs.length?`<b class="n">${jobs.length}</b> in your history, <b class="n">${hired}</b> ${hired===1?'person':'people'} hired. Open one to see its ranked candidates.`:'Start one to get a ranked list of candidates.'}</p></div><button class="btn primary" type="button" data-rc="new">+ New recruitment</button></div>
+ ${jobs.length?`<div class="panel" style="overflow:hidden"><table class="tbl rc-tbl"><thead><tr><th>Role</th><th class="hide-m">Opened</th><th class="hide-m">Openings</th><th>Progress</th><th>Status</th></tr></thead><tbody>${jobs.map(j=>{const s=jobStats(j),st=jobState(j);
+  const prog=[[s.sl,'shortlisted'],[s.iv,'at interview'],[s.of,'offer'+(s.of===1?'':'s')+' out']].filter(x=>x[0]).map(x=>`<span><b>${x[0]}</b> ${x[1]}</span>`).join('')+`<span><b>${s.hired}</b> of ${j.n} hired</span>`;
+  return `<tr class="clk" data-rcj="${esc(j.id)}" tabindex="0"><td><b>${esc(j.title)}</b><small>${ag?esc(j.co)+', ':''}${esc(j.loc==='Any'?'Any location':j.loc)}, ${j.exp}+ yrs</small></td><td class="hide-m">${fmt(j.created||Date.now())}${j.closedAt?`<small>Closed ${fmt(j.closedAt)}</small>`:''}</td><td class="hide-m num">${j.n}</td><td><div class="prog">${prog}</div></td><td><span class="st st-${st}">${JST[st]}</span></td></tr>`}).join('')}</tbody></table></div>`
+ :`<div class="panel empty"><b>No recruitments yet</b>Press New recruitment, describe the role, and every active candidate is ranked for you.</div>`}`;
+}
+function renderSpec(){
+ $('#jLoc').innerHTML=['Any',...CITIES].map(c=>`<option>${esc(c)}</option>`).join('');
+ const j=rcMode==='edit'?jobOf(curJob):null;fillJob(j||BLANK());
+ $('#specStep').textContent=j?'Edit recruitment':'New recruitment, step 1 of 2';
+ $('#specH').textContent=j?`Edit ${j.title}`:'Role specification';
+ $('#specSub').textContent=j?'Change the specification and the candidates are ranked again.':'Describe the role, then press Find candidates. Every active candidate is ranked against it by ATS score.';
+ $('#specGo').textContent=j?'Save and re-rank':'Find candidates';
+ setTimeout(()=>$('#jTitle').focus(),30);
+}
+function renderRcHead(j){const s=jobStats(j),st=jobState(j),hired=S.pipe.filter(p=>p.jid===j.id&&p.stage==='placed').map(p=>cand(p.cid)).filter(Boolean);
+ $('#rcHead').innerHTML=`<div><button class="link" type="button" data-rc="list">&larr; All recruitments</button><h2 class="headline" style="font-size:24px">${esc(j.title)}${me.role==='agency'?` at ${esc(j.co)}`:''} <span class="st st-${st}" style="vertical-align:middle">${JST[st]}</span></h2>
+  <p class="meta">${j.n} opening${j.n===1?'':'s'}, ${j.exp}+ years, ${esc(j.loc==='Any'?'any location':j.loc)}. Opened ${fmt(j.created||Date.now())}${j.closedAt?`, closed ${fmt(j.closedAt)}`:''}. ${s.hired} hired.</p>
+  <p class="meta">Must-have: ${esc(j.req.join(', ')||'none')}${j.nice.length?`. Nice to have: ${esc(j.nice.join(', '))}`:''}.</p>
+  ${hired.length?`<p class="meta">Hired: ${hired.map(c=>`<button class="link" type="button" data-open="${esc(c.id)}" data-jid="${esc(j.id)}">${esc(c.name)}</button>`).join(', ')}</p>`:''}</div>
+ <div class="acts"><button class="btn quiet sm" type="button" data-rc="pipe">Open pipeline</button>${j.closedAt?'<button class="btn quiet sm" type="button" data-rc="reopen">Reopen</button>':`<button class="btn quiet sm" type="button" data-rc="edit">Edit specification</button><button class="btn quiet sm" type="button" data-rc="close">${arm===j.id?(s.live?`Confirm: close and end ${s.live} application${s.live===1?'':'s'}`:'Confirm: close'):'Close recruitment'}</button>`}</div>`;
+}
+function closeJob(j){
+ for(const p of S.pipe)if(p.jid===j.id&&LIVE.includes(p.stage)){p.stage='closed';p.at=Date.now();const c=cand(p.cid);if(c)stageEmit('closed',c,j)}
+ j.closedAt=Date.now();emit({jid:j.id,co:j.co,a:`${j.co} closed the ${j.title} recruitment.`});save()}
 function renderResults(){const j=jobOf(curJob);
- if(!j){$('#results').innerHTML='<div class="panel empty"><b>No open roles yet</b>Fill in the role brief and press Save and rank.</div>';return}
+ if(!j){$('#results').innerHTML='';return}
  const n=j.n,strong=ranked.filter(r=>r.total>=70).length,gap=Math.max(0,n-strong);
  const pin=new Map(S.pipe.filter(p=>p.jid===j.id).map(p=>[p.cid,p]));
  let list=ranked.filter(r=>r.total>=minScore);const shown=showAll?list:list.slice(0,n);
  $('#results').innerHTML=`
   <h2 class="headline">${strong} strong match${strong===1?'':'es'} for ${n} ${esc(j.title)} opening${n===1?'':'s'} at ${esc(j.co)}</h2>
   <p class="facts"><b class="n">${ranked.length}</b> active candidates scored. <b class="n">${pin.size}</b> already in your pipeline. Top score <b class="n">${ranked[0]?.total??0}</b>.</p>
-  ${gap?`<div class="gap">${gap} of ${n} openings have no candidate at 70 or above. Ask the agency to source more, or relax the must-have skills.</div>`:''}
+  ${j.closedAt?`<div class="note">This recruitment is closed. Reopen it to shortlist more people.</div>`:''}
+  ${gap&&!j.closedAt?`<div class="gap">${gap} of ${n} openings have no candidate at 70 or above. Ask the agency to source more, or relax the must-have skills.</div>`:''}
   <div class="res-tools">
    <select class="in" id="minS" style="width:auto" aria-label="Minimum score"><option value="0">All scores</option><option value="50" ${minScore==50?'selected':''}>50 and above</option><option value="70" ${minScore==70?'selected':''}>70 and above</option></select>
    <button class="btn quiet sm" type="button" id="toggleAll">${showAll?`Show top ${n} only`:`Show all ${list.length}`}</button>
-   <button class="btn quiet sm" type="button" id="addTop">Shortlist top 10 not yet added</button>
+   ${j.closedAt?'':'<button class="btn quiet sm" type="button" id="addTop">Shortlist top 10 not yet added</button>'}
    <button class="btn quiet sm" type="button" id="copyCsv">Copy as CSV</button>
    <div class="legend">${legend()}</div>
   </div>
@@ -1028,7 +1091,7 @@ function row(r,i,p,j){const c=r.c,d=days(c.lastActive);
   <div class="who"><b>${esc(c.name)}</b><small>${c.exp} yrs, ${esc(c.loc)}${c.reloc?', will relocate':''}, joins ${esc((c.notice||'30 days').toLowerCase())}</small>${d>=60?`<div class="fresh">Last active ${d} days ago</div>`:''}</div>
   <div class="chips">${chips(r)}${r.niceHit.slice(0,3).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
   ${scoreEl(r)}
-  <div class="act">${p?`<span class="st st-${p.stage}">${SL[p.stage]}</span>`:`<button class="btn quiet sm" type="button" data-sl="${esc(c.id)}">Shortlist</button>`}</div>
+  <div class="act">${p?`<span class="st st-${p.stage}">${SL[p.stage]}</span>`:j.closedAt?'':`<button class="btn quiet sm" type="button" data-sl="${esc(c.id)}">Shortlist</button>`}</div>
  </li>`}
 $('#results').addEventListener('click',e=>{
  const s=e.target.closest('[data-sl]');if(s){e.stopPropagation();addPipe(s.dataset.sl,curJob);renderResults();return}
@@ -1040,13 +1103,24 @@ $('#results').addEventListener('click',e=>{
 });
 $('#results').addEventListener('change',e=>{if(e.target.id==='minS'){minScore=+e.target.value;renderResults()}});
 $('#results').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.key==='Enter')openCand(r.dataset.open,r.dataset.jid)});
-$('#jobSel').addEventListener('change',e=>{curJob=e.target.value;showAll=false;renderShortlist()});
-$('#newJob').addEventListener('click',()=>{curJob='__new';$('#jobSel').innerHTML=jobOpts()+'<option selected>New role (unsaved)</option>';fillJob({co:me.role==='recruiter'?me.company:'',title:'',n:10,req:[],nice:[],exp:0,loc:'Any',desc:''});$('#jCo').readOnly=me.role==='recruiter';$('#results').innerHTML='<div class="panel empty"><b>Describe the new role</b>Add the title, must-have skills and description, then press Save and rank.</div>';$('#jTitle').focus()});
+$('#v-shortlist').addEventListener('click',e=>{
+ const r=e.target.closest('[data-rcj]');if(r){curJob=r.dataset.rcj;showAll=false;minScore=0;rc('job');return}
+ const b=e.target.closest('[data-rc]');if(!b)return;const a=b.dataset.rc,j=jobOf(curJob);
+ if(a==='list'||a==='new'||a==='edit')rc(a);
+ else if(a==='back')rc(rcMode==='edit'?'job':'list');
+ else if(a==='pipe')go('pipeline');
+ else if(a==='close'){if(arm!==j.id){arm=j.id;renderRcHead(j);return}
+  const n=jobStats(j).live;closeJob(j);arm=null;renderShortlist();renderNav();toast(n?`${j.title} closed. ${n} candidate${n===1?' has':'s have'} been told.`:`${j.title} closed.`)}
+ else if(a==='reopen'){delete j.closedAt;emit({jid:j.id,co:j.co,a:`${j.co} reopened the ${j.title} recruitment.`});save();renderShortlist();toast(`${j.title} is open again.`)}
+});
+$('#rcList').addEventListener('keydown',e=>{const r=e.target.closest('[data-rcj]');if(r&&e.key==='Enter')r.click()});
 $('#jobForm').addEventListener('submit',e=>{e.preventDefault();
  const d={co:$('#jCo').value.trim(),title:$('#jTitle').value.trim(),n:Math.max(1,+$('#jN').value||10),req:list($('#jReq').value),nice:list($('#jNice').value),exp:+$('#jExp').value||0,loc:$('#jLoc').value,desc:$('#jDesc').value.trim()};
  if(!d.co||!d.title){toast('Add a company and a job title first.');return}
- let j=jobOf(curJob);if(!j){j={id:'j'+Date.now()};S.jobs.push(j);emit({jid:j.id,co:d.co,a:`${d.co} opened a new role: ${d.title}, ${d.n} people.`})}
- Object.assign(j,d);curJob=j.id;showAll=false;save();renderShortlist();toast('Role saved and candidates ranked.');
+ let j=rcMode==='edit'?jobOf(curJob):null;const fresh=!j;
+ if(!j){j={id:'j'+Date.now(),created:Date.now()};S.jobs.push(j);emit({jid:j.id,co:d.co,a:`${d.co} opened a new role: ${d.title}, ${d.n} people.`})}
+ Object.assign(j,d);curJob=j.id;showAll=false;minScore=0;save();rc('job');
+ toast(fresh?`Recruitment started. ${ranked.length} active candidates ranked.`:'Specification saved and candidates ranked again.');
 });
 function addPipe(cid,jid,quiet){const c=cand(cid),j=jobOf(jid);if(!c||!j)return;
  S.pipe.push({id:uid(),cid,jid,stage:'shortlisted',at:Date.now(),since:Date.now()});stageEmit('shortlisted',c,j);
@@ -1183,7 +1257,7 @@ function openCand(id,jid,keep){const c=cand(id);if(!c)return;dwCid=id;dwJid=jid|
  const hist=S.ev.filter(e=>e.cid===c.id&&(me.role==='agency'?e.a:e.r&&e.co===me.company)).slice(0,8);
  let acts='';
  if(me.role==='recruiter'||me.role==='agency'){
-  if(j&&!pj&&c.status==='active')acts+=`<button class="btn primary" type="button" data-d="sl">Shortlist for ${esc(j.title)}</button>`;
+  if(j&&!pj&&c.status==='active'&&!j.closedAt)acts+=`<button class="btn primary" type="button" data-d="sl">Shortlist for ${esc(j.title)}</button>`;
   if(pj&&pj.stage==='shortlisted')acts+=`<button class="btn primary" type="button" data-d="mv" data-to="interview">Move to interview</button>`;
   if(pj&&pj.stage==='interview')acts+=`<button class="btn primary" type="button" data-d="mv" data-to="offered">Send offer</button>`;
   if(pj&&LIVE.includes(pj.stage))acts+=`<button class="btn quiet" type="button" data-d="mv" data-to="closed">Close application</button>`;
